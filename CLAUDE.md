@@ -33,6 +33,17 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - Datos de contenido: TMDb API v3 (búsqueda, poster, rating, `watch/providers` región AR).
 - Proxy: el browser llama a `/api/claude`; el servidor agrega `ANTHROPIC_API_KEY` (variable de entorno en Vercel). La key NUNCA va en el HTML ni en el repo.
 - Hosting: Vercel. GitHub Pages NO sirve (no soporta backend, da 404 en `/api/claude`).
+- Cuentas y datos: Supabase, proyecto `mymood` (id `xucbawphhdedwcsqijxu`, región São Paulo, plan gratis). La URL y la clave publicable (`sb_publishable_…`) van en el código a propósito: son públicas por diseño. La clave secreta/service_role NUNCA va en el código.
+
+### Cuentas y límite de consultas (desde el 04/12/2026)
+
+- Login con Google vía Supabase (librería `@supabase/supabase-js@2.45.4` por CDN). Apple queda para cuando vayamos a las stores (requiere Apple Developer, USD 99/año).
+- Sin cuenta: 1 consulta (se marca en el navegador con `localStorage` `mymood_gratis`; borrando datos del navegador se puede saltear, es un empujón, no una barrera).
+- Con cuenta: 10 consultas por día (día de Argentina). Lo controla el servidor: `api/claude.js` llama a las funciones de la base `consultas_restantes()` antes y `registrar_consulta()` después, con la sesión del usuario. Las consultas que fallan no cuentan.
+- Cuenta como consulta cada llamada a Claude: primera recomendación, "Otras recomendaciones" y cambio de época.
+- Tabla `consultas` (user_id, fecha, tipo, mood, respuestas): base para el límite y para el perfil futuro. Cada usuario solo puede leer las suyas; nadie escribe directo, solo vía la función.
+- Si pide login a mitad de camino, se guardan las respuestas (`sessionStorage`) y al volver de Google se retoma lo que quería hacer.
+- Pantalla `screen-auth`: pedido de login / límite alcanzado / sesión vencida, con Moodi.
 
 ## Flujo de la app
 
@@ -81,7 +92,7 @@ Ordenados por prioridad:
 2. ~~Mapa de moods incompleto~~ ✅ Resuelto el 17/11/2026: mapa completo de 64 combinaciones, familia como modificador.
 3. ~~Proxy abierto~~ ✅ Resuelto: `api/claude.js` fija modelo y `max_tokens`, solo acepta pedidos desde la app (my-mood-chi.vercel.app y previews), valida largo del prompt (6.000 caracteres) y limita a 30 consultas/hora por IP (en memoria, se reinicia con la función).
 4. ~~Atribución a TMDb~~ ✅ Resuelto: está en el pie de los resultados.
-5. **UX:** "Ya tengo cuenta" no hace nada (se resuelve con el perfil). Resuelto el 25/11/2026:
+5. **UX:** "Ya tengo cuenta" ahora es "Entrar con Google" (04/12/2026). Resuelto el 25/11/2026:
    - "Ver ahora" dice "Ver en [plataforma]". Netflix, Prime Video, Apple TV, YouTube y Crunchyroll abren la búsqueda del título en la plataforma; el resto (Disney+, Max, Paramount+, etc.) abre la página de TMDb "dónde ver" en Argentina, que tiene links directos. TMDb no da links directos al título. Las etiquetas de plataforma también son links.
    - "Saltar" ya no deja respuestas vacías: Moodi elige por vos.
    - "Reintentar" repite la consulta sin borrar las respuestas.
@@ -129,6 +140,7 @@ Ordenados por prioridad:
 
 1. Hacer commit a `main` en GitHub. Vercel redeploya en 1-2 minutos.
 2. Variables de entorno requeridas en Vercel: `ANTHROPIC_API_KEY` y `TMDB_API_KEY`.
+   - Login con Google: se configura en Supabase (Authentication → Sign In / Providers → Google, con el Client ID y Secret de Google Cloud) y en Authentication → URL Configuration (Site URL y Redirect URLs de producción y previews). Si se cambia el dominio, actualizar ahí también.
 3. Probar SIEMPRE desde https://my-mood-chi.vercel.app, no abriendo `index.html` como archivo local (ahí `/api/claude` no existe y da 404).
 4. Si se cambia el dominio de la app, actualizar `ALLOWED_ORIGINS` en `api/claude.js` (si no, el proxy responde 403).
 5. Archivos nuevos que no sean `index.html` (imágenes, íconos) necesitan su entrada en `builds` y `routes` de `vercel.json`; si no, Vercel devuelve `index.html` en su lugar.

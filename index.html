@@ -753,6 +753,16 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
   }
   #screen-results { border-radius: 0 0 42px 42px; }
 }
+/* ── Cuenta / login ── */
+#screen-auth { align-items: center; justify-content: center; text-align: center; padding: 40px 28px; gap: 14px; background: var(--bg); }
+.auth-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; margin-top: 6px; }
+.auth-text { font-size: 15px; line-height: 1.55; color: var(--text2); max-width: 300px; }
+.auth-actions { width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 18px; }
+.btn-google { background: #fff; color: #1F1F1F; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-google svg { width: 20px; height: 20px; }
+.auth-error { font-size: 13px; color: #FF3D6B; min-height: 18px; }
+.quota-note { font-size: 13px; color: var(--text3); text-align: center; margin: 0 0 12px; line-height: 1.5; }
+.quota-note button { background: none; border: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
 .tmdb-credit{font-size:10px;line-height:1.5;color:var(--text3);text-align:center;padding:16px 8px 8px;}
 </style>
 </head>
@@ -786,7 +796,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
     </div>
     <div class="splash-actions">
       <button class="btn btn-primary" onclick="goTo('quiz')">¿Qué vemos hoy? →</button>
-      <button class="btn btn-ghost">Ya tengo cuenta</button>
+      <button class="btn btn-ghost" id="btn-account" onclick="accountAction()">Entrar con Google</button>
     </div>
   </div>
 
@@ -823,6 +833,18 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
     <div class="loading-sub">Buscando lo perfecto para hoy</div>
   </div>
 
+  <!-- ── CUENTA (pedido de login / límite diario) ── -->
+  <div id="screen-auth" class="screen">
+    <svg class="moodi loading-moodi" id="moodi-auth" viewBox="0 0 140 140" aria-hidden="true"></svg>
+    <div class="auth-title" id="auth-title"></div>
+    <div class="auth-text" id="auth-text"></div>
+    <div class="auth-actions">
+      <button class="btn btn-google" id="btn-google" onclick="loginGoogle(pendingAction)"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</button>
+      <button class="btn btn-ghost" id="btn-auth-close" onclick="closeAuth()">Ahora no</button>
+    </div>
+    <div class="auth-error" id="auth-error" role="alert"></div>
+  </div>
+
   <!-- ── RESULTS ── -->
   <div id="screen-results" class="screen">
     <div class="results-header">
@@ -845,6 +867,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
     </div>
     <div id="cards-container" class="cards-section"></div>
     <div class="results-footer">
+      <p class="quota-note" id="quota-note"></p>
       <button class="btn-regen" onclick="regenerate()">↺ Otras recomendaciones</button>
       <button class="btn-restart" onclick="restart()">Volver a empezar</button>
       <p class="tmdb-credit">Este producto usa la API de TMDb pero no está avalado ni certificado por TMDb.<br>This product uses the TMDb API but is not endorsed or certified by TMDb.</p>
@@ -853,6 +876,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // La clave de TMDb vive en el servidor (api/tmdb.js + variable TMDB_API_KEY en Vercel)
 function tmdbUrl(path, params = {}) {
@@ -1024,7 +1048,9 @@ let moodData = null;
 let currentYearFilter = 'all';
 let recsVersion = 0; // cambia con cada set nuevo de recomendaciones
 
+let lastMainScreen = 'splash';
 function goTo(screen) {
+  if (screen !== 'loading' && screen !== 'auth') lastMainScreen = screen;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
 }
@@ -1116,6 +1142,7 @@ function showLoading() {
 }
 
 async function startAnalysis() {
+  if (!gate('inicial')) return;
   showLoading();
   const msgs = ['Analizando tu mood...', 'Buscando lo perfecto...', 'Casi listo...'];
   let mi = 0;
@@ -1126,9 +1153,10 @@ async function startAnalysis() {
   }, 1800);
 
   try {
-    await fetchRecommendations();
+    await fetchRecommendations(false, 'inicial');
   } catch(e) {
     clearInterval(interval);
+    if (e.handled) return;
     goTo('results');
     document.getElementById('res-mood-name').textContent = 'Algo salió mal';
     document.getElementById('res-subtitle').textContent = 'Hubo un error al cargar las recomendaciones.';
@@ -1263,7 +1291,7 @@ function buildYearInstructions() {
 }
 
 // ── FETCH CON MOOD PRE-DETECTADO ───────────────────────────────────────
-async function fetchRecommendations(isRegen = false) {
+async function fetchRecommendations(isRegen = false, tipo = 'inicial') {
   const mood = detectMood();
   const contentInstructions = buildContentInstructions(mood);
   const yearInstructions = buildYearInstructions();
@@ -1302,14 +1330,20 @@ Usá títulos reales, conocidos y disponibles en plataformas de streaming. El t�
 
   // Llamada al proxy
   let res;
+  const token = await getAuthToken();
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
     res = await fetch('/api/claude', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: prompt }]
+        messages: [{ role: 'user', content: prompt }],
+        meta: {
+          tipo,
+          mood: mood.id,
+          respuestas: { energia: answers[0], necesidad: answers[1], esfuerzo: answers[2], universo: answers[3], compania: answers[4], epoca: currentYearFilter }
+        }
       })
     });
   } catch(e) {
@@ -1318,6 +1352,22 @@ Usá títulos reales, conocidos y disponibles en plataformas de streaming. El t�
 
   if (!res.ok) {
     const errData = await res.json().catch(() => ({}));
+    const code = errData?.error?.code;
+    if (res.status === 429 && code === 'daily_limit') {
+      quotaLeft = 0;
+      quotaStamp++;
+      updateQuotaNote();
+      pendingAction = null;
+      showAuthWall('limit');
+      throw handledError();
+    }
+    if (res.status === 401 && code === 'session_expired') {
+      pendingAction = { accion: tipo, respuestas: { ...answers }, epoca: currentYearFilter, previos: allRecs.map(r => r.title) };
+      if (sb) await sb.auth.signOut().catch(() => {});
+      setSession(null);
+      showAuthWall('expired');
+      throw handledError();
+    }
     throw new Error(`Error del servidor (${res.status}): ${errData?.error?.message || 'Revisá la API key en Vercel.'}`);
   }
 
@@ -1344,6 +1394,14 @@ Usá títulos reales, conocidos y disponibles en plataformas de streaming. El t�
   }
 
   moodData = moodParsed;
+
+  // Contar la consulta: logueado → lo que diga el servidor; sin cuenta → se gastó la gratis
+  if (currentUser) {
+    if (typeof data.mymood?.restantes === 'number') { quotaLeft = data.mymood.restantes; quotaStamp++; }
+  } else {
+    storeSet('mymood_gratis', '1');
+  }
+  updateQuotaNote();
 
   document.getElementById('res-mood-name').textContent = moodData.mood;
   document.getElementById('res-subtitle').textContent = moodData.mood_desc;
@@ -1519,6 +1577,8 @@ function filterTab(tab, el) {
 
 async function setYearFilter(filter, el) {
   if (currentYearFilter === filter) return; // ya está activo, no recargar
+  if (!gate('epoca', filter)) return;
+  const prevFilter = currentYearFilter;
   currentYearFilter = filter;
   document.querySelectorAll('.year-chip').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
@@ -1526,8 +1586,13 @@ async function setYearFilter(filter, el) {
   // Re-consultar a Claude con el nuevo filtro de época
   showLoading();
   try {
-    await fetchRecommendations(false);
+    await fetchRecommendations(false, 'epoca');
   } catch(e) {
+    if (e.handled) { // límite o sesión: volver el chip a como estaba
+      currentYearFilter = prevFilter;
+      document.querySelectorAll('.year-chip').forEach((c, i) => c.classList.toggle('active', YEAR_FILTERS[i] === prevFilter));
+      return;
+    }
     goTo('results');
     document.getElementById('cards-container').innerHTML = `
       <div class="error-msg" style="margin: 20px 0;">
@@ -1537,10 +1602,12 @@ async function setYearFilter(filter, el) {
 }
 
 async function regenerate() {
+  if (!gate('regenerar')) return;
   showLoading();
   try {
-    await fetchRecommendations(true);
+    await fetchRecommendations(true, 'regenerar');
   } catch(e) {
+    if (e.handled) return;
     goTo('results');
     const container = document.getElementById('cards-container');
     container.innerHTML = '<div class="error-msg">No se pudieron cargar nuevas recomendaciones. Intentá de nuevo.</div>';
@@ -1560,8 +1627,193 @@ function restart() {
   goTo('splash');
 }
 
+// ── CUENTA: login con Google (Supabase) y límite de consultas ─────────
+// Sin cuenta: 1 consulta. Con cuenta: 10 por día (lo controla el servidor).
+// La URL y la clave publicable de Supabase son públicas por diseño;
+// los datos los protegen las reglas de la base (cada usuario ve solo lo suyo).
+const SUPABASE_URL = 'https://xucbawphhdedwcsqijxu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_sUWCV8MUtWOIEyL3xnADSA_vdKBKQyQ';
+const DAILY_LIMIT = 10;
+const YEAR_FILTERS = ['all', 'recent', '2010s', 'classic'];
+let sb = null;
+try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { sb = null; }
+let currentUser = null;
+let quotaLeft = null;     // consultas que le quedan hoy (null = no se sabe todavía)
+let quotaStamp = 0;       // sube cada vez que el servidor informa el saldo
+let pendingAction = null; // lo que el usuario quería hacer cuando le pedimos entrar
+
+function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function sessGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function sessSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+function sessDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+function handledError() { const e = new Error('handled'); e.handled = true; return e; }
+
+function userName() {
+  const m = currentUser?.user_metadata || {};
+  return String(m.full_name || m.name || currentUser?.email || '').split(/[\s@]/)[0];
+}
+
+function setSession(session) {
+  const prevId = currentUser?.id;
+  currentUser = session?.user || null;
+  if (currentUser?.id !== prevId) quotaLeft = null;
+  updateAccountUI();
+}
+
+async function getAuthToken() {
+  if (!sb || !currentUser) return null;
+  try {
+    const { data } = await sb.auth.getSession(); // renueva la sesión si venció
+    return data.session?.access_token || null;
+  } catch (e) { return null; }
+}
+
+async function refreshQuota() {
+  if (!sb || !currentUser) return;
+  const stamp = quotaStamp;
+  try {
+    const { data, error } = await sb.rpc('consultas_restantes');
+    // Si mientras tanto llegó un dato más nuevo (de una consulta), no pisarlo
+    if (!error && typeof data === 'number' && stamp === quotaStamp) { quotaLeft = data; updateQuotaNote(); }
+  } catch (e) {}
+}
+
+function updateAccountUI() {
+  const b = document.getElementById('btn-account');
+  if (b) b.textContent = currentUser ? `Hola, ${userName() || 'vos'} · Cerrar sesión` : 'Entrar con Google';
+  updateQuotaNote();
+}
+
+function updateQuotaNote() {
+  const el = document.getElementById('quota-note');
+  if (!el) return;
+  if (currentUser) {
+    el.textContent = quotaLeft === null ? '' :
+      quotaLeft === 0 ? 'Usaste tus 10 consultas de hoy. Mañana tenés más.' :
+      quotaLeft === 1 ? 'Te queda 1 consulta hoy.' : `Te quedan ${quotaLeft} consultas hoy.`;
+  } else if (storeGet('mymood_gratis') === '1') {
+    el.innerHTML = `Esta fue tu consulta gratis. <button onclick="loginGoogle()">Entrá con Google</button> y tenés ${DAILY_LIMIT} por día.`;
+  } else {
+    el.textContent = '';
+  }
+}
+
+// ¿Puede hacer otra consulta? Si no, muestra el pedido de login o el aviso de límite.
+function gate(accion, epoca) {
+  if (currentUser) {
+    if (quotaLeft === 0) { pendingAction = null; showAuthWall('limit'); return false; }
+    return true;
+  }
+  if (storeGet('mymood_gratis') !== '1') return true;
+  pendingAction = { accion, respuestas: { ...answers }, epoca: epoca || currentYearFilter, previos: allRecs.map(r => r.title) };
+  showAuthWall('free');
+  return false;
+}
+
+const AUTH_TEXTS = {
+  free:    { moodi: 'feliz',     title: '¿Seguimos?',          text: `Ya usaste tu consulta gratis. Entrá con Google y tenés ${DAILY_LIMIT} consultas por día, gratis. Tus respuestas quedan guardadas.` },
+  limit:   { moodi: 'agotado',   title: 'Por hoy llegamos',     text: `Usaste tus ${DAILY_LIMIT} consultas de hoy. Mañana tenés ${DAILY_LIMIT} más.` },
+  expired: { moodi: 'pensativo', title: 'Tu sesión venció',     text: 'Volvé a entrar con Google para seguir. Tus respuestas quedan guardadas.' },
+  error:   { moodi: 'miedo',     title: 'No pudimos entrar',    text: '' },
+};
+
+function showAuthWall(kind, detail) {
+  const t = AUTH_TEXTS[kind] || AUTH_TEXTS.free;
+  document.getElementById('moodi-auth').innerHTML = moodiSVG(t.moodi);
+  document.getElementById('auth-title').textContent = t.title;
+  document.getElementById('auth-text').textContent = detail ? `${t.text} ${detail}`.trim() : t.text;
+  document.getElementById('auth-error').textContent = '';
+  document.getElementById('btn-google').style.display = kind === 'limit' ? 'none' : '';
+  document.getElementById('btn-auth-close').textContent = kind === 'limit' ? 'Volver' : 'Ahora no';
+  goTo('auth');
+}
+
+function closeAuth() {
+  pendingAction = null;
+  goTo(lastMainScreen || 'splash');
+}
+
+function accountAction() {
+  if (currentUser) logout(); else loginGoogle();
+}
+
+async function logout() {
+  if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+  setSession(null);
+}
+
+async function loginGoogle(pending) {
+  const errEl = document.getElementById('auth-error');
+  if (errEl) errEl.textContent = '';
+  if (!sb) {
+    const msg = 'No se pudo cargar el login. Revisá tu conexión y recargá la página.';
+    if (document.getElementById('screen-auth').classList.contains('active')) errEl.textContent = msg;
+    else showAuthWall('error', msg);
+    return;
+  }
+  // Guardar lo que estaba haciendo para retomarlo al volver de Google
+  if (pending) sessSet('mymood_pendiente', JSON.stringify(pending));
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname },
+  });
+  if (error) {
+    sessDel('mymood_pendiente');
+    showAuthWall('error', 'Probá de nuevo en un rato.');
+  }
+}
+
+// Retomar lo que quería hacer antes de entrar con Google
+function resumePending(p) {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  for (let i = 0; i < 5; i++) if (p.respuestas?.[i] !== undefined) answers[i] = p.respuestas[i];
+  if (Object.keys(answers).length < 5) return; // respuestas incompletas: no retomar
+  currentQ = 4;
+  renderQuestion();
+  currentYearFilter = YEAR_FILTERS.includes(p.epoca) ? p.epoca : 'all';
+  document.querySelectorAll('.year-chip').forEach((c, i) => c.classList.toggle('active', YEAR_FILTERS[i] === currentYearFilter));
+  if (p.accion === 'regenerar' && Array.isArray(p.previos) && p.previos.length) {
+    allRecs = p.previos.slice(0, 12).map(t => ({ title: String(t) }));
+    regenerate();
+  } else {
+    startAnalysis();
+  }
+}
+
+async function initAuth() {
+  updateAccountUI();
+  if (!sb) return;
+  // Error devuelto por Google/Supabase al volver del login
+  const params = new URLSearchParams(location.search.slice(1) + '&' + location.hash.slice(1));
+  const oauthError = params.get('error_description') || params.get('error');
+
+  sb.auth.onAuthStateChange((event, session) => {
+    setSession(session);
+    // No llamar a Supabase dentro de este callback (puede trabarse): diferirlo
+    if (event === 'SIGNED_IN') setTimeout(refreshQuota, 0);
+  });
+
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (e) {}
+  setSession(session);
+  if (currentUser) refreshQuota();
+
+  const pendRaw = sessGet('mymood_pendiente');
+  sessDel('mymood_pendiente');
+  if (oauthError) {
+    history.replaceState(null, '', location.pathname);
+    showAuthWall('error', 'Probá de nuevo en un rato.');
+    return;
+  }
+  if (pendRaw && currentUser) {
+    try { resumePending(JSON.parse(pendRaw)); } catch (e) {}
+  }
+}
+
 // Init
 renderQuestion();
+initAuth();
 </script>
 </body>
 </html>

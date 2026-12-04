@@ -16,6 +16,21 @@ const RATE_LIMIT = 30;               // consultas
 const RATE_WINDOW_MS = 60 * 60 * 1000; // por hora
 const hits = new Map();
 
+// Supabase: URL y clave publicable (son públicas por diseño; la seguridad la dan las reglas de la base)
+const SUPABASE_URL = 'https://xucbawphhdedwcsqijxu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_sUWCV8MUtWOIEyL3xnADSA_vdKBKQyQ';
+
+// Llama a una función de la base en nombre del usuario (con su sesión)
+async function supabaseRpc(fn, authHeader, args = {}) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: authHeader },
+    body: JSON.stringify(args),
+  });
+  const data = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, data };
+}
+
 function isRateLimited(ip) {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
@@ -46,7 +61,7 @@ export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
 
   if (req.method === 'OPTIONS') return res.status(originOk ? 200 : 403).end();
@@ -68,6 +83,22 @@ export default async function handler(req, res) {
   }
   if (prompt.length > MAX_PROMPT_CHARS) {
     return res.status(413).json({ error: { message: 'El pedido es demasiado largo.' } });
+  }
+
+  // Usuario logueado: verificar sesión y límite de 10 consultas por día
+  const authHeader = req.headers.authorization;
+  const logged = typeof authHeader === 'string' && /^Bearer\s+\S+$/.test(authHeader);
+  if (logged) {
+    let check;
+    try { check = await supabaseRpc('consultas_restantes', authHeader); }
+    catch { return res.status(502).json({ error: { message: 'No se pudo verificar tu cuenta. Probá de nuevo.' } }); }
+    if (check.status === 401 || check.status === 403) {
+      return res.status(401).json({ error: { code: 'session_expired', message: 'Tu sesión venció. Volvé a entrar con Google.' } });
+    }
+    if (!check.ok) return res.status(502).json({ error: { message: 'No se pudo verificar tu cuenta. Probá de nuevo.' } });
+    if (check.data <= 0) {
+      return res.status(429).json({ error: { code: 'daily_limit', message: 'Llegaste a las 10 consultas de hoy. Mañana tenés 10 más.' } });
+    }
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -94,6 +125,20 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(response.status).json({ error: { message: data?.error?.message || 'Error de la API de Anthropic' } });
+    }
+
+    // Registrar la consulta solo si salió bien (las fallidas no cuentan)
+    if (logged) {
+      const meta = body?.meta || {};
+      const respuestas = meta.respuestas && typeof meta.respuestas === 'object' && !Array.isArray(meta.respuestas) ? meta.respuestas : null;
+      try {
+        const reg = await supabaseRpc('registrar_consulta', authHeader, {
+          p_tipo: typeof meta.tipo === 'string' ? meta.tipo : null,
+          p_mood: typeof meta.mood === 'string' ? meta.mood : null,
+          p_respuestas: respuestas,
+        });
+        if (reg.ok && typeof reg.data === 'number') data.mymood = { restantes: reg.data };
+      } catch { /* si falla el registro, igual devolvemos las recomendaciones */ }
     }
 
     return res.status(200).json(data);
