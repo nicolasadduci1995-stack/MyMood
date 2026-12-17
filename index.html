@@ -830,6 +830,8 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
 .auth-error { font-size: 13px; color: #FF3D6B; min-height: 18px; }
 .quota-note { font-size: 13px; color: var(--text3); text-align: center; margin: 0 0 12px; line-height: 1.5; }
 .quota-note button { background: none; border: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
+.legal-link{display:block;text-align:center;font:12px 'DM Sans',sans-serif;color:var(--text3);text-decoration:underline;margin-top:6px;}
+.pf-foot a { color: var(--text2); font-size: 12.5px; }
 .tmdb-credit{font-size:10px;line-height:1.5;color:var(--text3);text-align:center;padding:16px 8px 8px;}
 </style>
 </head>
@@ -865,6 +867,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
       <button class="btn btn-primary" onclick="goTo('quiz')">¿Qué vemos hoy? →</button>
       <button class="btn btn-ghost" id="btn-account" onclick="accountAction()">Entrar con Google</button>
       <div class="gsi-slot" id="gsi-splash" hidden></div>
+      <a class="legal-link" href="/privacidad">Política de privacidad</a>
     </div>
   </div>
 
@@ -912,6 +915,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
       <button class="btn btn-ghost" id="btn-auth-close" onclick="closeAuth()">Ahora no</button>
     </div>
     <div class="auth-error" id="auth-error" role="alert"></div>
+    <a class="legal-link" href="/privacidad">Al entrar aceptás la política de privacidad</a>
   </div>
 
   <!-- ── PERFIL ── -->
@@ -920,7 +924,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
     <div class="pf-who"><div class="pf-avatar" id="pf-avatar"></div><div><b id="pf-name"></b><span id="pf-since"></span></div></div>
     <div class="moodi-row"><svg class="moodi" id="moodi-perfil" viewBox="0 0 140 140" aria-hidden="true"></svg><div class="moodi-bubble" id="pf-bubble"></div></div>
     <div id="pf-body"></div>
-    <div class="pf-foot"><button onclick="borrarHistorial()">Borrar mi historial</button><button onclick="logout()">Cerrar sesión</button></div>
+    <div class="pf-foot"><button onclick="borrarHistorial()">Borrar mi historial</button><button onclick="logout()">Cerrar sesión</button><a href="/privacidad">Privacidad</a></div>
   </div>
 
   <!-- ── RESULTS ── -->
@@ -948,7 +952,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
       <p class="quota-note" id="quota-note"></p>
       <button class="btn-regen" onclick="regenerate()">↺ Otras recomendaciones</button>
       <button class="btn-restart" onclick="restart()">Volver a empezar</button>
-      <p class="tmdb-credit">Este producto usa la API de TMDb pero no está avalado ni certificado por TMDb.<br>This product uses the TMDb API but is not endorsed or certified by TMDb.</p>
+      <p class="tmdb-credit">Este producto usa la API de TMDb pero no está avalado ni certificado por TMDb.<br>This product uses the TMDb API but is not endorsed or certified by TMDb.<br><a href="/privacidad" style="color:inherit">Política de privacidad</a></p>
     </div>
   </div>
 

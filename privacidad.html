@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0C0C0F">
+<title>Política de privacidad · MyMood</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0C0C0F; --bg3: #13131C; --border2: #222230; --text: #EEEEE8; --text2: #A0A0B0; --accent: #FF6B35; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 20px 64px; }
+  .back { color: var(--text2); text-decoration: none; font-size: 14px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: 30px; letter-spacing: -0.02em; margin: 22px 0 6px; }
+  .date { color: var(--text2); font-size: 13px; margin-bottom: 22px; }
+  .summary { background: var(--bg3); border: 1px solid var(--border2); border-radius: 18px; padding: 16px 18px; margin-bottom: 28px; }
+  .summary h2 { margin-top: 0; }
+  h2 { font-family: 'Syne', sans-serif; font-size: 18px; margin: 30px 0 8px; }
+  p, li { font-size: 15px; color: var(--text2); }
+  p + p { margin-top: 10px; }
+  ul { padding-left: 20px; margin-top: 6px; }
+  li + li { margin-top: 6px; }
+  b { color: var(--text); font-weight: 500; }
+  a { color: var(--accent); }
+  .note { font-size: 13px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border2); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Volver a MyMood</a>
+  <h1>Política de privacidad</h1>
+  <div class="date">Última actualización: 17 de diciembre de 2026</div>
+
+  <div class="summary">
+    <h2>En pocas palabras</h2>
+    <ul>
+      <li>Si usás MyMood <b>sin cuenta</b>, no guardamos nada tuyo en nuestros servidores.</li>
+      <li>Si <b>entrás con Google</b>, guardamos tu nombre, mail y foto, y el historial de tus consultas (tus respuestas, tu mood y lo que te recomendamos) para armar tu perfil y limitar las consultas a 10 por día.</li>
+      <li><b>No vendemos tus datos personales</b> ni los compartimos para publicidad.</li>
+      <li>Podés <b>borrar tu historial</b> desde "Mi perfil" y pedirnos que borremos tu cuenta cuando quieras.</li>
+    </ul>
+  </div>
+
+  <h2>1. Quién es responsable de tus datos</h2>
+  <p>MyMood es una aplicación creada por <b>{{RESPONSABLE}}</b>, con domicilio en la República Argentina, que es responsable del tratamiento de tus datos personales. Para cualquier consulta sobre esta política o sobre tus datos, escribinos a <a href="mailto:{{CONTACTO}}">{{CONTACTO}}</a>.</p>
+
+  <h2>2. Qué datos recolectamos</h2>
+  <p><b>Si usás la app sin cuenta:</b> tus respuestas a las 5 preguntas se usan solo para pedir las recomendaciones en ese momento y no se guardan en nuestra base de datos. En tu navegador queda una marca para saber que ya usaste la consulta gratis.</p>
+  <p><b>Si entrás con Google</b>, además guardamos:</p>
+  <ul>
+    <li><b>Datos de tu cuenta de Google:</b> nombre, dirección de mail, foto de perfil e identificador de la cuenta. No recibimos tu contraseña de Google.</li>
+    <li><b>Tus consultas:</b> fecha y hora, tus respuestas a las 5 preguntas, el mood que detectamos, el filtro de época, los títulos que te recomendamos y sus imágenes.</li>
+    <li><b>Lo que elegís:</b> cuándo tocás "Ver en…" o el nombre de una plataforma en una recomendación.</li>
+  </ul>
+  <p><b>No pedimos</b> tu ubicación, tu teléfono ni el acceso a tus contactos.</p>
+  <p>Tus respuestas describen cómo te sentís en un momento dado (por ejemplo, "agotado" o "con ganas de llorar"). Las tratamos con especial cuidado: solo vos podés verlas en tu perfil y nunca las compartimos de forma que te identifiquen.</p>
+
+  <h2>3. Para qué los usamos</h2>
+  <ul>
+    <li>Darte recomendaciones de películas y series según tu mood.</li>
+    <li>Armar tu perfil e historial ("Mi perfil").</li>
+    <li>Controlar el límite de 10 consultas por día.</li>
+    <li>Entender cómo se usa la app y mejorarla, a partir de <b>estadísticas agregadas y anónimas</b> (por ejemplo, "el 40% de las consultas de los lunes buscan reírse"). Estas estadísticas no permiten identificar a ninguna persona y podríamos compartirlas o publicarlas.</li>
+  </ul>
+  <p>Al entrar con Google y usar la app, nos das tu consentimiento para tratar tus datos con estos fines. Podés retirarlo en cualquier momento pidiéndonos que borremos tu cuenta.</p>
+
+  <h2>4. Con quién compartimos datos</h2>
+  <p>No vendemos ni alquilamos tus datos personales. Para que la app funcione usamos estos proveedores, que procesan datos por cuenta nuestra:</p>
+  <ul>
+    <li><b>Supabase</b>: guarda tu cuenta y tu historial. Sus servidores están en <b>San Pablo, Brasil</b>.</li>
+    <li><b>Vercel</b>: aloja la app y procesa los pedidos (Estados Unidos).</li>
+    <li><b>Anthropic</b> (Claude): genera las recomendaciones. Le mandamos el mood detectado y tus preferencias de la consulta, <b>nunca tu nombre ni tu mail</b> (Estados Unidos).</li>
+    <li><b>Google</b>: para iniciar sesión con tu cuenta de Google.</li>
+    <li><b>TMDb</b> (The Movie Database): para buscar posters, puntajes y plataformas de cada título. Solo recibe el nombre de la película o serie, no datos tuyos.</li>
+  </ul>
+  <p>Algunos de estos proveedores están fuera de Argentina, en países que pueden no tener un nivel de protección de datos equivalente al argentino. Al usar la app con cuenta, aceptás esta transferencia internacional. Solo trabajamos con proveedores que aplican medidas de seguridad reconocidas.</p>
+  <p>También podríamos revelar datos si una autoridad competente lo exige conforme a la ley.</p>
+
+  <h2>5. Cuánto tiempo los guardamos</h2>
+  <ul>
+    <li>Tu historial se guarda mientras tengas la cuenta.</li>
+    <li>Con <b>"Borrar mi historial"</b> (en "Mi perfil") se eliminan tus moods, respuestas y títulos. De las consultas de los últimos 2 días queda solo la fecha y hora, sin contenido, porque la necesitamos para el límite diario; después se borran.</li>
+    <li>Si nos pedís borrar tu cuenta, eliminamos tu cuenta y todo tu historial.</li>
+  </ul>
+
+  <h2>6. Tus derechos</h2>
+  <p>Según la Ley 25.326 de Protección de los Datos Personales, tenés derecho a:</p>
+  <ul>
+    <li><b>Acceder</b> a tus datos, en forma gratuita y a intervalos no menores a seis meses, salvo que acredites un interés legítimo.</li>
+    <li><b>Rectificarlos</b> si son incorrectos, <b>actualizarlos</b> y pedir que los <b>suprimamos</b>.</li>
+  </ul>
+  <p>Para ejercerlos, escribinos a <a href="mailto:{{CONTACTO}}">{{CONTACTO}}</a> desde el mail de tu cuenta. Respondemos los pedidos de acceso dentro de los 10 días corridos y los de rectificación o supresión dentro de los 5 días hábiles.</p>
+  <p>La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+
+  <h2>7. Datos guardados en tu navegador</h2>
+  <p>La app guarda en tu navegador una marca de la consulta gratis y, si entrás con Google, los datos de tu sesión para que no tengas que volver a entrar cada vez. Google puede usar sus propias cookies durante el inicio de sesión. No usamos cookies de publicidad.</p>
+
+  <h2>8. Menores de edad</h2>
+  <p>MyMood no está pensada para menores de 13 años. Si sos menor, usala con el permiso de una persona adulta responsable. Si nos enteramos de que creamos una cuenta de un menor de 13 años sin ese permiso, la borramos.</p>
+
+  <h2>9. Seguridad</h2>
+  <p>Las conexiones están cifradas y cada usuario solo puede acceder a su propio historial. Ningún sistema es 100% seguro, pero tomamos medidas razonables para proteger tus datos y te vamos a avisar si ocurre un incidente que los afecte.</p>
+
+  <h2>10. Cambios en esta política</h2>
+  <p>Si cambiamos esta política, vamos a actualizar la fecha de arriba y, si el cambio es importante, te lo vamos a avisar en la app.</p>
+
+  <p class="note">Este producto usa la API de TMDb pero no está avalado ni certificado por TMDb.</p>
+</main>
+</body>
+</html>
