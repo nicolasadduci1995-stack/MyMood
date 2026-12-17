@@ -753,6 +753,71 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
   }
   #screen-results { border-radius: 0 0 42px 42px; }
 }
+/* ── Perfil e historial ── */
+#screen-perfil { background: var(--bg); padding: 22px 20px 40px; }
+.pf-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.pf-top b { font-family: 'Syne', sans-serif; font-size: 16px; }
+.pf-back { background: none; border: none; color: var(--text2); font: 14px 'DM Sans', sans-serif; cursor: pointer; padding: 6px 0; }
+.pf-who { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.pf-avatar { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; overflow: hidden; background: linear-gradient(135deg,#A855F7,#FF3D8B,#FF6B35,#FFB830); display: grid; place-items: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 19px; color: #fff; }
+.pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pf-who b { font-family: 'Syne', sans-serif; font-size: 19px; display: block; }
+.pf-who span { font-size: 12px; color: var(--text2); }
+#screen-perfil .moodi { width: 58px; height: 58px; }
+#screen-perfil .moodi-row { min-height: 0; margin-bottom: 16px; }
+#screen-perfil .moodi-bubble { margin-bottom: 4px; }
+.pf-card { background: var(--bg3); border: 1px solid var(--border2); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+.pf-card h3 { font-family: 'Syne', sans-serif; font-size: 15px; margin-bottom: 2px; }
+.pf-sub { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+.pf-seg { display: flex; background: #1C1C29; border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+.pf-seg button { flex: 1; border: none; background: none; color: var(--text2); font: 500 13px 'DM Sans', sans-serif; padding: 8px; border-radius: 9px; cursor: pointer; }
+.pf-seg button.on { background: #2A2A3A; color: var(--text); }
+.pf-rings-wrap { display: flex; align-items: center; gap: 14px; }
+.pf-rings { width: 150px; height: 150px; flex-shrink: 0; }
+.pf-rings circle { fill: none; stroke-linecap: round; }
+.ring-p { stroke-dasharray: 100; animation: ringIn 1.4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ringIn { from { stroke-dashoffset: 100; } }
+.pf-legend { display: flex; flex-direction: column; gap: 8px; font-size: 12px; flex: 1; min-width: 0; }
+.pf-legend div { display: flex; align-items: center; gap: 7px; color: var(--text2); }
+.pf-legend i { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.pf-legend em { margin-left: auto; font-style: normal; color: var(--text); font-weight: 700; }
+.pf-radar { width: 100%; height: auto; display: block; }
+.pf-radar text { font-size: 11px; fill: #9A9AA8; font-family: 'DM Sans', sans-serif; }
+.poly-now { animation: polyIn 1.2s cubic-bezier(.2,.8,.2,1) both; transform-origin: center; transform-box: view-box; }
+@keyframes polyIn { from { transform: scale(.2); opacity: 0; } }
+.pf-rleg { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: var(--text2); margin-top: 4px; }
+.pf-rleg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.pf-empty { font-size: 13px; color: var(--text2); text-align: center; padding: 18px 6px; line-height: 1.5; }
+.pf-week { display: flex; justify-content: space-between; margin-top: 4px; }
+.pf-day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+.pf-day i { width: 30px; height: 30px; border-radius: 50%; display: block; }
+.pf-day i.empty { border: 1.5px dashed var(--border2); }
+.pf-day.today { color: var(--text); font-weight: 700; }
+.pf-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 14px; }
+.pf-stat { background: var(--bg3); border: 1px solid var(--border2); border-radius: 16px; padding: 11px 6px; text-align: center; }
+.pf-stat b { font-family: 'Syne', sans-serif; font-size: 20px; display: block; }
+.pf-stat span { font-size: 10.5px; color: var(--text2); line-height: 1.3; display: block; margin-top: 2px; }
+.pf-hist-title { font-family: 'Syne', sans-serif; font-size: 15px; margin: 8px 2px 10px; }
+.pf-hi { background: var(--bg3); border: 1px solid var(--border2); border-radius: 18px; padding: 12px; margin-bottom: 10px; }
+.pf-hi-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.pf-hi-head i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.pf-hi-head b { font-size: 13.5px; }
+.pf-hi-head span { margin-left: auto; font-size: 11.5px; color: var(--text2); white-space: nowrap; }
+.pf-tipo { font-size: 10.5px; color: var(--text2); border: 1px solid var(--border2); border-radius: 99px; padding: 1px 7px; white-space: nowrap; }
+.pf-posters { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; }
+.pf-pst { aspect-ratio: 2/3; border-radius: 6px; display: flex; align-items: flex-end; padding: 3px; font-size: 7.5px; line-height: 1.15; color: rgba(255,255,255,.9); font-weight: 500; position: relative; overflow: hidden; background: #1C1C29; }
+.pf-pst img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-pst.chosen { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pf-pst.chosen::after { content: '✓'; position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8px; display: grid; place-items: center; }
+.pf-picked { margin-top: 8px; font-size: 12px; color: var(--text2); }
+.pf-picked b { color: var(--accent); font-weight: 500; }
+.pf-old { font-size: 12px; color: var(--text2); }
+.pf-more { width: 100%; padding: 12px; border: 1px solid var(--border2); border-radius: 14px; background: transparent; color: var(--text2); font: 14px 'DM Sans', sans-serif; cursor: pointer; margin-bottom: 8px; }
+.pf-foot { display: flex; justify-content: center; gap: 22px; margin-top: 18px; }
+.pf-foot button { background: none; border: none; color: var(--text2); font: 12.5px 'DM Sans', sans-serif; text-decoration: underline; cursor: pointer; }
+.pf-skel { height: 180px; border-radius: 22px; margin-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .ring-p, .poly-now { animation: none !important; } }
+
 /* ── Cuenta / login ── */
 #screen-auth { align-items: center; justify-content: center; text-align: center; padding: 40px 28px; gap: 14px; background: var(--bg); }
 .auth-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; margin-top: 6px; }
@@ -847,6 +912,15 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
       <button class="btn btn-ghost" id="btn-auth-close" onclick="closeAuth()">Ahora no</button>
     </div>
     <div class="auth-error" id="auth-error" role="alert"></div>
+  </div>
+
+  <!-- ── PERFIL ── -->
+  <div id="screen-perfil" class="screen">
+    <div class="pf-top"><button class="pf-back" onclick="goTo('splash')">← Volver</button><b>Mi perfil</b><span style="width:52px"></span></div>
+    <div class="pf-who"><div class="pf-avatar" id="pf-avatar"></div><div><b id="pf-name"></b><span id="pf-since"></span></div></div>
+    <div class="moodi-row"><svg class="moodi" id="moodi-perfil" viewBox="0 0 140 140" aria-hidden="true"></svg><div class="moodi-bubble" id="pf-bubble"></div></div>
+    <div id="pf-body"></div>
+    <div class="pf-foot"><button onclick="borrarHistorial()">Borrar mi historial</button><button onclick="logout()">Cerrar sesión</button></div>
   </div>
 
   <!-- ── RESULTS ── -->
@@ -1402,8 +1476,10 @@ Usá títulos reales, conocidos y disponibles en plataformas de streaming. El t�
   // Contar la consulta: logueado → lo que diga el servidor; sin cuenta → se gastó la gratis
   if (currentUser) {
     if (typeof data.mymood?.restantes === 'number') { quotaLeft = data.mymood.restantes; quotaStamp++; }
+    consultaId = typeof data.mymood?.id === 'number' ? data.mymood.id : null;
   } else {
     storeSet('mymood_gratis', '1');
+    consultaId = null;
   }
   updateQuotaNote();
 
@@ -1423,7 +1499,10 @@ Usá títulos reales, conocidos y disponibles en plataformas de streaming. El t�
 
   // Buscar datos de TMDb para cada título en segundo plano (sin bloquear)
   const version = recsVersion;
-  allRecs.forEach((rec, idx) => fetchTMDb(rec, idx, version));
+  const thisConsulta = consultaId;
+  // Cuando terminan las búsquedas, guardar los posters en el historial
+  Promise.allSettled(allRecs.map((rec, idx) => fetchTMDb(rec, idx, version)))
+    .then(() => guardarPosters(version, thisConsulta));
 }
 
 // Plataformas ya resueltas (o skeleton si todavía se están buscando)
@@ -1445,7 +1524,8 @@ function platformUrl(name, rec) {
 function platformsHtml(rec) {
   if (!rec.tmdbDone) return '<div class="platform-badge loading-badge skeleton" style="width:70px;height:24px;"></div>';
   if (!rec.platforms || rec.platforms.length === 0) return `<div class="platform-badge">${rec.platformsNote || '—'}</div>`;
-  return rec.platforms.map(n => `<a class="platform-badge" href="${platformUrl(n, rec)}" target="_blank" rel="noopener">${n}</a>`).join('');
+  const idx = allRecs.indexOf(rec);
+  return rec.platforms.map((n, k) => `<a class="platform-badge" href="${platformUrl(n, rec)}" target="_blank" rel="noopener" data-idx="${idx}" data-plat="${k}">${n}</a>`).join('');
 }
 
 function watchLabel(rec) {
@@ -1565,6 +1645,7 @@ async function fetchTMDb(rec, idx, version) {
 function watchThis(idx) {
   const rec = allRecs[idx];
   if (!rec) return;
+  registrarEleccion(idx, rec.platforms?.[0]);
   const url = rec.platforms && rec.platforms.length
     ? platformUrl(rec.platforms[0], rec)
     : (rec.watchLink || rec.tmdbLink || `https://www.google.com/search?q=${encodeURIComponent(rec.title + ' ver online')}`);
@@ -1686,7 +1767,7 @@ async function refreshQuota() {
 function updateAccountUI() {
   const b = document.getElementById('btn-account');
   if (b) {
-    b.textContent = currentUser ? `Hola, ${userName() || 'vos'} · Cerrar sesión` : 'Entrar con Google';
+    b.textContent = currentUser ? `Hola, ${userName() || 'vos'} · Mi perfil` : 'Entrar con Google';
     // Sin sesión y con la ventana de Google lista: se muestra el botón oficial de Google
     b.hidden = !currentUser && gisReady;
   }
@@ -1748,7 +1829,7 @@ function closeAuth() {
 }
 
 function accountAction() {
-  if (currentUser) logout(); else openLogin();
+  if (currentUser) openPerfil(); else openLogin();
 }
 
 function openLogin() {
@@ -1760,6 +1841,8 @@ async function logout() {
   try { if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
   setSession(null);
+  perfilData = [];
+  if (document.getElementById('screen-perfil').classList.contains('active')) goTo('splash');
 }
 
 async function loginGoogle(pending) {
@@ -1797,6 +1880,245 @@ function resumePending(p) {
     regenerate();
   } else {
     startAnalysis();
+  }
+}
+
+// ── PERFIL E HISTORIAL ───────────────────────────────────────────────
+// Lee las consultas del usuario (cada uno ve solo las suyas) y arma:
+// anillos de moods, radar de qué busca, su semana, números e historial.
+const MOOD_STYLE = { // color del mood y estado de Moodi que le corresponde
+  reir_sin_pensar: ['#FF6B35', 'feliz'],   buena_onda: ['#FFB830', 'feliz'],     humor_ingenio: ['#FACC15', 'feliz'],
+  sacudir_bajon: ['#F97316', 'energia'],   llorar_sin_culpa: ['#C026D3', 'emocion'], sentir_lindo: ['#F472B6', 'emocion'],
+  procesar: ['#38BDF8', 'pensativo'],      bajar_al_fondo: ['#6366F1', 'pensativo'], contemplar: ['#22D3EE', 'pensativo'],
+  explotar_cabeza: ['#A855F7', 'pensativo'], despertame: ['#94A3B8', 'agotado'],  quiero_accion: ['#FF3D8B', 'energia'],
+  modo_fuga: ['#EF4444', 'energia'],       epico: ['#FB923C', 'energia'],        modo_auto: ['#64748B', 'agotado'],
+  noche_casa: ['#818CF8', 'normal'],       activo_sin_drama: ['#34D399', 'normal'], miedo_solo: ['#CBD5E1', 'miedo'],
+};
+const RADAR_AXES = [
+  ['necesidad', 'reir', 'Reír'], ['necesidad', 'emocion', 'Emoción'], ['necesidad', 'adrenalina', 'Adrenalina'], ['necesidad', 'desconectar', 'Desconectar'],
+  ['universo', 'real', 'Mundo real'], ['universo', 'fantasia', 'Fantasía'], ['universo', 'terror', 'Terror'], ['universo', 'documental', 'Documental'],
+];
+const NEC_FRASE = { reir: 'reírte', emocion: 'emocionarte', adrenalina: 'la adrenalina', desconectar: 'desconectar' };
+const COMP_FRASE = { solo: 'solo', pareja: 'en pareja', amigos: 'con amigos', familia: 'en familia' };
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const AR_TZ = 'America/Argentina/Buenos_Aires';
+let consultaId = null;   // consulta guardada que corresponde a las recomendaciones en pantalla
+let perfilData = [];
+let perfilTab = 'm';
+let histShown = 15;
+
+function escHtml(t) { return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function moodColor(id) { return MOOD_STYLE[id]?.[0] || '#A855F7'; }
+function moodName(id) { return MOODS[id]?.nombre || 'Mood'; }
+function dayKey(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: AR_TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+function arTime(d) { return new Intl.DateTimeFormat('es-AR', { timeZone: AR_TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(d); }
+function keyToUTC(k) { return new Date(k + 'T12:00:00Z'); }
+
+function guardarPosters(version, id) {
+  if (!sb || !currentUser || !id || version !== recsVersion) return;
+  const posters = allRecs.map(r => r.posterPath || null);
+  sb.rpc('guardar_posters', { p_id: id, p_posters: posters }).then(() => {}, () => {});
+}
+
+function registrarEleccion(idx, plataforma) {
+  if (!sb || !currentUser || !consultaId) return;
+  sb.rpc('registrar_eleccion', { p_id: consultaId, p_idx: idx, p_plataforma: plataforma || null }).then(() => {}, () => {});
+}
+
+// Tocar una etiqueta de plataforma también cuenta como elección
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a.platform-badge[data-idx]');
+  if (!a) return;
+  const idx = Number(a.dataset.idx);
+  registrarEleccion(idx, allRecs[idx]?.platforms?.[Number(a.dataset.plat)]);
+});
+
+async function openPerfil() {
+  if (!currentUser) return openLogin();
+  goTo('perfil');
+  window.scrollTo(0, 0);
+  const m = currentUser.user_metadata || {};
+  const av = document.getElementById('pf-avatar');
+  const pic = typeof m.avatar_url === 'string' && /^https:\/\//.test(m.avatar_url) ? m.avatar_url : null;
+  av.innerHTML = pic ? `<img src="${escHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escHtml((userName() || '?')[0].toUpperCase());
+  document.getElementById('pf-name').textContent = userName() || 'Vos';
+  const since = currentUser.created_at ? new Date(currentUser.created_at) : null;
+  document.getElementById('pf-since').textContent = since ? `En MyMood desde ${MESES[Number(dayKey(since).slice(5, 7)) - 1]} ${dayKey(since).slice(0, 4)}` : '';
+  document.getElementById('moodi-perfil').innerHTML = moodiSVG('pensativo');
+  document.getElementById('pf-bubble').textContent = 'Dejame ver tu historial…';
+  document.getElementById('pf-body').innerHTML = '<div class="skeleton pf-skel"></div><div class="skeleton pf-skel" style="height:90px"></div>';
+  histShown = 15;
+  try {
+    const { data, error } = await sb.from('consultas')
+      .select('id,created_at,tipo,mood,respuestas,titulos,posters,elegido')
+      .order('created_at', { ascending: false }).limit(300);
+    if (error) throw error;
+    perfilData = data || [];
+    renderPerfil();
+  } catch (e) {
+    document.getElementById('moodi-perfil').innerHTML = moodiSVG('agotado');
+    document.getElementById('pf-bubble').textContent = 'Uy, no pude traer tu historial.';
+    document.getElementById('pf-body').innerHTML = '<div class="pf-empty">Revisá tu conexión y probá de nuevo.<br><br><button class="pf-more" onclick="openPerfil()">Reintentar</button></div>';
+  }
+}
+
+function countBy(list, fn) {
+  const c = {};
+  list.forEach(x => { const k = fn(x); if (k) c[k] = (c[k] || 0) + 1; });
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+
+function renderPerfil() {
+  const now = new Date();
+  const todayKey = dayKey(now);
+  const mesKey = todayKey.slice(0, 7);
+  const prevDate = keyToUTC(mesKey + '-01'); prevDate.setUTCDate(0);
+  const prevKey = prevDate.toISOString().slice(0, 7);
+  const rows = perfilData.filter(r => r.mood);                  // lo que se muestra en el historial
+  const sesiones = rows.filter(r => r.tipo === 'inicial');      // una por cada vez que respondió las preguntas
+  const inMonth = (r, k) => dayKey(new Date(r.created_at)).startsWith(k);
+  const delMes = sesiones.filter(r => inMonth(r, mesKey));
+  const delPrev = sesiones.filter(r => inMonth(r, prevKey));
+  const mesNombre = MESES[Number(mesKey.slice(5, 7)) - 1];
+
+  // Moodi resume cómo sos
+  const bubble = document.getElementById('pf-bubble');
+  if (sesiones.length < 3) {
+    document.getElementById('moodi-perfil').innerHTML = moodiSVG('feliz');
+    bubble.textContent = sesiones.length
+      ? 'Todavía te estoy conociendo. Con unas consultas más te cuento cómo sos.'
+      : '¡Hola! Cuando hagas tus primeras consultas, acá te cuento qué onda tu mood.';
+  } else {
+    const nec = countBy(sesiones, r => r.respuestas?.necesidad).map(e => e[0]).filter(k => NEC_FRASE[k]);
+    const comp = countBy(sesiones, r => r.respuestas?.compania)[0]?.[0];
+    const topMood = countBy(sesiones, r => r.mood)[0]?.[0];
+    document.getElementById('moodi-perfil').innerHTML = moodiSVG(MOOD_STYLE[topMood]?.[1] || 'feliz');
+    const gustos = nec.length > 1 ? `<b>${NEC_FRASE[nec[0]]}</b> y de <b>${NEC_FRASE[nec[1]]}</b>` : `<b>${NEC_FRASE[nec[0]] || 'ver de todo'}</b>`;
+    bubble.innerHTML = `Sos más de ${gustos}${comp && COMP_FRASE[comp] ? `, y solés ver <b>${COMP_FRASE[comp]}</b>` : ''}.`;
+  }
+
+  let h = '';
+  if (!rows.length) {
+    h += '<div class="pf-card"><div class="pf-empty">Todavía no hay consultas en tu historial.<br>Respondé las 5 preguntas y vas a ver tus moods acá.</div></div>';
+    document.getElementById('pf-body').innerHTML = h;
+    return;
+  }
+
+  // Anillos + radar con pestañas
+  const base = delMes.length ? delMes : sesiones;
+  const baseLabel = delMes.length ? `Tus moods de ${mesNombre}` : 'Tus moods';
+  h += `<div class="pf-card">
+    <div class="pf-seg"><button class="${perfilTab === 'm' ? 'on' : ''}" onclick="setPerfilTab('m')">Mis moods</button><button class="${perfilTab === 'r' ? 'on' : ''}" onclick="setPerfilTab('r')">Qué busco</button></div>
+    <div ${perfilTab === 'm' ? '' : 'hidden'} data-pf-pane="m"><div class="pf-sub">${baseLabel} · ${base.length} ${base.length === 1 ? 'vez' : 'veces'}</div>${ringsHtml(base)}</div>
+    <div ${perfilTab === 'r' ? '' : 'hidden'} data-pf-pane="r">${radarHtml(delMes.length ? delMes : sesiones, delMes.length ? delPrev : [])}</div>
+  </div>`;
+
+  // Tu semana
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = keyToUTC(todayKey); d.setUTCDate(d.getUTCDate() - i);
+    const k = d.toISOString().slice(0, 10);
+    const r = rows.find(x => dayKey(new Date(x.created_at)) === k);
+    days.push({ k, letter: 'DLMMJVS'[d.getUTCDay()], color: r ? moodColor(r.mood) : null, name: r ? moodName(r.mood) : 'Sin consultas', today: i === 0 });
+  }
+  h += `<div class="pf-card"><h3>Tu semana</h3><div class="pf-sub">Cada círculo es el mood del día</div><div class="pf-week">${days.map(d =>
+    `<div class="pf-day ${d.today ? 'today' : ''}" title="${escHtml(d.name)}"><i class="${d.color ? '' : 'empty'}" style="${d.color ? `background:radial-gradient(circle at 35% 30%,${d.color},${d.color}88)` : ''}"></i>${d.letter}</div>`).join('')}</div></div>`;
+
+  // Números del mes
+  const allMes = perfilData.filter(r => inMonth(r, mesKey));
+  const diasMes = new Set(allMes.map(r => dayKey(new Date(r.created_at)))).size;
+  const conTitulos = sesiones.filter(r => Array.isArray(r.titulos));
+  const pct = conTitulos.length ? Math.round(100 * conTitulos.filter(r => r.elegido).length / conTitulos.length) + '%' : '—';
+  h += `<div class="pf-stats">
+    <div class="pf-stat"><b>${allMes.length}</b><span>consultas en ${mesNombre}</span></div>
+    <div class="pf-stat"><b>${diasMes}</b><span>${diasMes === 1 ? 'día que viniste' : 'días que viniste'}</span></div>
+    <div class="pf-stat"><b>${pct}</b><span>elegiste del primer set</span></div>
+  </div>`;
+
+  // Historial
+  h += '<div class="pf-hist-title">Tu historial</div>';
+  h += rows.slice(0, histShown).map(histItemHtml).join('');
+  if (rows.length > histShown) h += `<button class="pf-more" onclick="histShown += 15; renderPerfil()">Ver más</button>`;
+  document.getElementById('pf-body').innerHTML = h;
+}
+
+function setPerfilTab(t) {
+  perfilTab = t;
+  document.querySelectorAll('#pf-body .pf-seg button').forEach((b, i) => b.classList.toggle('on', (i === 0) === (t === 'm')));
+  document.querySelectorAll('#pf-body [data-pf-pane]').forEach(p => p.hidden = p.dataset.pfPane !== t);
+}
+
+function ringsHtml(list) {
+  const top = countBy(list, r => r.mood).slice(0, 4).map(([id, n]) => ({ id, p: Math.round(100 * n / list.length) }));
+  let svg = '';
+  top.forEach((m, i) => {
+    const r = 74 - i * 17;
+    svg += `<circle cx="85" cy="85" r="${r}" stroke="rgba(255,255,255,.06)" stroke-width="12"/>`;
+    svg += `<circle class="ring-p" cx="85" cy="85" r="${r}" stroke="${moodColor(m.id)}" stroke-width="12" pathLength="100" stroke-dashoffset="${100 - Math.max(m.p, 2)}" transform="rotate(-90 85 85)" style="animation-delay:${i * .15}s"/>`;
+  });
+  const legend = top.map(m => `<div><i style="background:${moodColor(m.id)}"></i>${escHtml(moodName(m.id))}<em>${m.p}%</em></div>`).join('');
+  return `<div class="pf-rings-wrap"><svg class="pf-rings" viewBox="0 0 170 170" aria-hidden="true">${svg}</svg><div class="pf-legend">${legend}</div></div>`;
+}
+
+function radarHtml(now, prev) {
+  const share = list => RADAR_AXES.map(([q, v]) => list.length ? list.filter(r => r.respuestas?.[q] === v).length / list.length : 0);
+  const a = share(now), b = prev.length ? share(prev) : null;
+  const max = Math.max(0.01, ...a, ...(b || []));
+  const cx = 160, cy = 145, R = 100, n = RADAR_AXES.length;
+  const pt = (i, v) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(ang) * R * v, cy + Math.sin(ang) * R * v]; };
+  const poly = vals => vals.map((v, i) => pt(i, 0.08 + 0.92 * v / max).map(x => x.toFixed(1)).join(',')).join(' ');
+  let s = '<defs><linearGradient id="pfRadarFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3D8B" stop-opacity=".55"/><stop offset="1" stop-color="#FFB830" stop-opacity=".35"/></linearGradient></defs>';
+  [.25, .5, .75, 1].forEach(l => s += `<polygon points="${RADAR_AXES.map((_, i) => pt(i, l).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.07)"/>`);
+  RADAR_AXES.forEach((ax, i) => {
+    const [x, y] = pt(i, 1); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.07)"/>`;
+    const [tx, ty] = pt(i, 1.2); s += `<text x="${tx}" y="${ty + 3}" text-anchor="${Math.abs(tx - cx) < 5 ? 'middle' : tx > cx ? 'start' : 'end'}">${ax[2]}</text>`;
+  });
+  if (b) s += `<polygon points="${poly(b)}" fill="rgba(56,189,248,.08)" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  s += `<polygon class="poly-now" points="${poly(a)}" fill="url(#pfRadarFill)" stroke="#FF6B35" stroke-width="2" stroke-linejoin="round"/>`;
+  const leg = `<span><i style="background:linear-gradient(90deg,#FF3D8B,#FFB830)"></i>${b ? 'Este mes' : 'Lo que buscás'}</span>` + (b ? '<span><i style="background:#38BDF8"></i>Mes pasado</span>' : '');
+  return `<div class="pf-sub">Según tus respuestas${b ? ', este mes contra el anterior' : ''}</div><svg class="pf-radar" viewBox="-28 0 376 290" aria-hidden="true">${s}</svg><div class="pf-rleg">${leg}</div>`;
+}
+
+function histWhen(d) {
+  const k = dayKey(d), today = dayKey(new Date());
+  const y = keyToUTC(today); y.setUTCDate(y.getUTCDate() - 1);
+  if (k === today) return `Hoy · ${arTime(d)}`;
+  if (k === y.toISOString().slice(0, 10)) return `Ayer · ${arTime(d)}`;
+  const dd = keyToUTC(k);
+  return `${['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][dd.getUTCDay()]} ${Number(k.slice(8, 10))}/${Number(k.slice(5, 7))} · ${arTime(d)}`;
+}
+
+function histItemHtml(r) {
+  const tipo = r.tipo === 'regenerar' ? '<span class="pf-tipo">Otras</span>' : r.tipo === 'epoca' ? '<span class="pf-tipo">Época</span>' : '';
+  let body;
+  if (Array.isArray(r.titulos) && r.titulos.length) {
+    const pick = r.elegido && Number.isInteger(r.elegido.idx) ? r.elegido.idx : null;
+    body = `<div class="pf-posters">${r.titulos.slice(0, 6).map((t, i) => {
+      const p = Array.isArray(r.posters) ? r.posters[i] : null;
+      const img = typeof p === 'string' && /^\/[A-Za-z0-9._-]+$/.test(p) ? `<img src="https://image.tmdb.org/t/p/w154${p}" alt="" loading="lazy">` : '';
+      const bg = `background:linear-gradient(160deg,${moodColor(r.mood)}66,#14141c)`;
+      return `<div class="pf-pst ${pick === i ? 'chosen' : ''}" style="${bg}" title="${escHtml(t.t)}">${img}${img ? '' : escHtml(t.t)}</div>`;
+    }).join('')}</div>`;
+    const chosen = pick !== null ? r.titulos[pick] : null;
+    body += chosen
+      ? `<div class="pf-picked">Elegiste <b>${escHtml(chosen.t)}</b>${r.elegido.plataforma ? ` en ${escHtml(r.elegido.plataforma)}` : ''}</div>`
+      : `<div class="pf-picked">No elegiste ninguna</div>`;
+  } else {
+    body = '<div class="pf-old">De antes del historial: no guardamos los títulos.</div>';
+  }
+  return `<div class="pf-hi"><div class="pf-hi-head"><i style="background:${moodColor(r.mood)}"></i><b>${escHtml(moodName(r.mood))}</b>${tipo}<span>${histWhen(new Date(r.created_at))}</span></div>${body}</div>`;
+}
+
+async function borrarHistorial() {
+  if (!sb || !currentUser) return;
+  if (!confirm('¿Borrar todo tu historial? Se borran tus moods, respuestas y títulos. No se puede deshacer.')) return;
+  try {
+    const { error } = await sb.rpc('borrar_historial');
+    if (error) throw error;
+    perfilData = [];
+    openPerfil();
+  } catch (e) {
+    alert('No se pudo borrar. Probá de nuevo en un rato.');
   }
 }
 

@@ -41,7 +41,20 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - Sin cuenta: 1 consulta (se marca en el navegador con `localStorage` `mymood_gratis`; borrando datos del navegador se puede saltear, es un empujón, no una barrera).
 - Con cuenta: 10 consultas por día (día de Argentina). Lo controla el servidor: `api/claude.js` llama a las funciones de la base `consultas_restantes()` antes y `registrar_consulta()` después, con la sesión del usuario. Las consultas que fallan no cuentan.
 - Cuenta como consulta cada llamada a Claude: primera recomendación, "Otras recomendaciones" y cambio de época.
-- Tabla `consultas` (user_id, fecha, tipo, mood, respuestas): base para el límite y para el perfil futuro. Cada usuario solo puede leer las suyas; nadie escribe directo, solo vía la función.
+- Tabla `consultas` (user_id, fecha, tipo, mood, respuestas, titulos, posters, elegido): base para el límite y para el perfil. Cada usuario solo puede leer las suyas; nadie escribe directo, solo vía funciones:
+  - `registrar_consulta()` (desde `api/claude.js`, guarda los 6 títulos y devuelve `{restantes, id}`)
+  - `guardar_posters()` (desde el navegador, cuando termina de buscar en TMDb)
+  - `registrar_eleccion()` (al tocar "Ver en…" o una etiqueta de plataforma)
+  - `borrar_historial()` (borra lo de más de 2 días y deja lo reciente solo con la fecha, que hace falta para el límite diario)
+
+### Perfil "Mi perfil" (desde el 17/12/2026, opción C del boceto)
+
+- Se entra desde el botón del inicio "Hola, [nombre] · Mi perfil". Ahí también están "Borrar mi historial" y "Cerrar sesión".
+- Moodi resume cómo sos (con 3 o más consultas): las 2 necesidades más elegidas y con quién solés ver.
+- Pestañas: "Mis moods" (anillos con los 4 moods más frecuentes del mes) y "Qué busco" (radar de 8 ejes: necesidad + universo, este mes contra el anterior).
+- "Tu semana": un círculo por día con el color del mood. Colores por mood en `MOOD_STYLE`.
+- Números del mes: consultas, días que vino y "% elegiste del primer set" (consultas iniciales donde tocó "Ver en…").
+- Historial: mood, fecha, los 6 posters y cuál eligió (borde naranja). Las consultas anteriores al 17/12/2026 no tienen títulos guardados.
 - Si pide login a mitad de camino, se guardan las respuestas (`sessionStorage`) y al volver de Google se retoma lo que quería hacer.
 - Pantalla `screen-auth`: pedido de login / límite alcanzado / sesión vencida, con Moodi.
 - Métricas: tablero "Métricas MyMood" en Supabase (SQL Editor / notebooks del proyecto): resumen, usuarios y consultas por día, moods, horarios, tipo de consulta y lista de usuarios. Usuarios sueltos: Authentication → Users. La consulta gratis sin cuenta no se guarda.
@@ -112,6 +125,7 @@ Ordenados por prioridad:
 - [x] Completar mapa de moods
 - [x] Blindar el proxy
 - [x] Agregar atribución a TMDb
+- [x] Perfil con historial y gráficos (opción C)
 - [ ] Testear con 5-10 personas (amigos y familia): medir elección en primer set vs regeneración
 - [ ] Corregir los detalles de UX listados arriba
 - [ ] Convertir en PWA antes de ir a stores (validar retención primero)

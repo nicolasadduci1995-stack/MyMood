@@ -47,6 +47,19 @@ function isRateLimited(ip) {
   return false;
 }
 
+// Títulos recomendados, para el historial: [{t, y, k}] (3 películas + 3 series, en el orden de la app)
+function extractTitles(data) {
+  try {
+    const raw = (data?.content || []).map(b => b.text || '').join('').replace(/```json|```/g, '').trim();
+    const j = JSON.parse(raw);
+    const pick = (arr, k) => (Array.isArray(arr) ? arr : []).slice(0, 6).map(x => ({
+      t: String(x?.title || '').slice(0, 120), y: String(x?.year || '').slice(0, 4), k,
+    })).filter(x => x.t);
+    const out = [...pick(j.movies, 'movie'), ...pick(j.series, 'tv')];
+    return out.length ? out : null;
+  } catch { return null; }
+}
+
 function getIp(req) {
   const fwd = req.headers['x-forwarded-for'];
   if (typeof fwd === 'string' && fwd) return fwd.split(',')[0].trim();
@@ -136,8 +149,9 @@ export default async function handler(req, res) {
           p_tipo: typeof meta.tipo === 'string' ? meta.tipo : null,
           p_mood: typeof meta.mood === 'string' ? meta.mood : null,
           p_respuestas: respuestas,
+          p_titulos: extractTitles(data),
         });
-        if (reg.ok && typeof reg.data === 'number') data.mymood = { restantes: reg.data };
+        if (reg.ok && typeof reg.data?.restantes === 'number') data.mymood = { restantes: reg.data.restantes, id: reg.data.id };
       } catch { /* si falla el registro, igual devolvemos las recomendaciones */ }
     }
 
