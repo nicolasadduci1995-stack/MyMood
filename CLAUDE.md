@@ -44,6 +44,8 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - Tabla `consultas` (user_id, fecha, tipo, mood, respuestas): base para el límite y para el perfil futuro. Cada usuario solo puede leer las suyas; nadie escribe directo, solo vía la función.
 - Si pide login a mitad de camino, se guardan las respuestas (`sessionStorage`) y al volver de Google se retoma lo que quería hacer.
 - Pantalla `screen-auth`: pedido de login / límite alcanzado / sesión vencida, con Moodi.
+- Ventana de Google dentro de la app (Google Identity Services + `signInWithIdToken` con nonce), para que Google muestre "my-mood-chi.vercel.app" y no la dirección de Supabase. Se activa solo si `GOOGLE_CLIENT_ID` (público) está cargado y en `GIS_HOSTS` (producción). En las versiones de prueba, o si no carga, se usa el login por redirección de Supabase.
+- Para que Google muestre "MyMood" con logo hace falta dominio propio + verificación de marca en Google (pendiente, junto con la política de privacidad).
 
 ## Flujo de la app
 
@@ -57,7 +59,7 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 ### Moodi (avatar)
 
 - Gota de color animada (SVG generado en JS: `moodiSVG(estado)`). Elegida por Nicolas el 25/11/2026 entre tres opciones (Pochi el balde de pochoclos y Claqui la claqueta quedaron descartados).
-- Acompaña cada pregunta con una burbuja de diálogo en rioplatense: una frase de introducción y una reacción a cada respuesta (`MOODI_LINES`).
+- Acompaña cada pregunta con una burbuja de diálogo en rioplatense: una frase de introducción y una reacción a cada respuesta (`MOODI_LINES`). La introducción NO repite la pregunta (que va en el título grande): es un comentario o empujón.
 - Estados: normal, agotado, energia, feliz, emocion, pensativo, miedo. Cada uno cambia colores (`MOODI_PALETTES`), ojos, boca y movimiento.
 - En la pantalla de carga aparece Moodi pensando (`showLoading()`).
 - Con "reducir movimiento" activado en el celular, las animaciones se apagan.

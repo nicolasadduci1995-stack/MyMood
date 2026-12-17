@@ -760,6 +760,8 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
 .auth-actions { width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 18px; }
 .btn-google { background: #fff; color: #1F1F1F; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .btn-google svg { width: 20px; height: 20px; }
+.gsi-slot { display: flex; justify-content: center; min-height: 44px; margin-top: 8px; }
+.gsi-slot[hidden] { display: none; }
 .auth-error { font-size: 13px; color: #FF3D6B; min-height: 18px; }
 .quota-note { font-size: 13px; color: var(--text3); text-align: center; margin: 0 0 12px; line-height: 1.5; }
 .quota-note button { background: none; border: none; color: var(--accent); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
@@ -797,6 +799,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
     <div class="splash-actions">
       <button class="btn btn-primary" onclick="goTo('quiz')">¿Qué vemos hoy? →</button>
       <button class="btn btn-ghost" id="btn-account" onclick="accountAction()">Entrar con Google</button>
+      <div class="gsi-slot" id="gsi-splash" hidden></div>
     </div>
   </div>
 
@@ -840,6 +843,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
     <div class="auth-text" id="auth-text"></div>
     <div class="auth-actions">
       <button class="btn btn-google" id="btn-google" onclick="loginGoogle(pendingAction)"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar con Google</button>
+      <div class="gsi-slot" id="gsi-wall" hidden></div>
       <button class="btn btn-ghost" id="btn-auth-close" onclick="closeAuth()">Ahora no</button>
     </div>
     <div class="auth-error" id="auth-error" role="alert"></div>
@@ -1003,27 +1007,27 @@ function moodiSVG(st = 'normal') {
 
 // Qué dice Moodi en cada pregunta y cómo reacciona a cada respuesta
 const MOODI_LINES = [
-  { intro: '¡Hola! Soy Moodi. Contame, ¿cómo llegás a este momento del día?',
+  { intro: '¡Hola! Soy Moodi. Son 5 preguntas cortitas, no hay respuestas incorrectas.',
     agotado:    ['agotado',   'Día largo, ¿no? Tranqui, nada que te exija de más.'],
     tranquilo:  ['normal',    'Qué lindo llegar en paz. Aprovechemos.'],
     acelerado:  ['energia',   '¡Se te nota la energía! Vamos con todo.'],
     nostalgico: ['pensativo', 'Hay días así, con la cabeza dando vueltas. Te acompaño.'] },
-  { intro: '¿Y qué te gustaría que te deje la pantalla?',
+  { intro: 'Ahora lo importante: qué querés sentir.',
     reir:        ['feliz',   '¡Reírse siempre suma! Anotado.'],
     emocion:     ['emocion', 'Uf, de las que tocan el corazón. Me encanta.'],
     adrenalina:  ['energia', '¡Agarrate fuerte entonces!'],
     desconectar: ['agotado', 'Modo apagar el cerebro: activado.'] },
-  { intro: '¿Cuánto te querés concentrar en la trama?',
+  { intro: 'Hay días para pensar y días para no pensar nada.',
     cero:   ['normal',    'Nada de vueltas: que entre solo.'],
     algo:   ['normal',    'Que enganche sin pedirte demasiado. Perfecto.'],
     full:   ['pensativo', '¡Te gustan los desafíos! Te voy a volar la cabeza.'],
     visual: ['feliz',     'Para disfrutar con los ojos. Buena elección.'] },
-  { intro: '¿A qué mundo te querés escapar hoy?',
+  { intro: 'Esta me encanta: elegí tu escape.',
     real:       ['normal',    'Historias que te podrían pasar a vos.'],
     fantasia:   ['feliz',     '¡A otro universo! Me pongo de colores.'],
     terror:     ['miedo',     'Eh… ¿terror? Bueno, yo miro con un ojo nomás.'],
     documental: ['pensativo', 'Para aprender algo nuevo. ¡Buenísimo!'] },
-  { intro: 'Última: ¿con quién lo vas a ver?',
+  { intro: '¡Última y te muestro todo!',
     solo:    ['normal',  'Tu momento, sin filtros. Me encanta.'],
     pareja:  ['emocion', 'Plan de a dos. Busco algo para compartir.'],
     amigos:  ['energia', '¡Juntada! Algo que les guste a todos.'],
@@ -1681,7 +1685,13 @@ async function refreshQuota() {
 
 function updateAccountUI() {
   const b = document.getElementById('btn-account');
-  if (b) b.textContent = currentUser ? `Hola, ${userName() || 'vos'} · Cerrar sesión` : 'Entrar con Google';
+  if (b) {
+    b.textContent = currentUser ? `Hola, ${userName() || 'vos'} · Cerrar sesión` : 'Entrar con Google';
+    // Sin sesión y con la ventana de Google lista: se muestra el botón oficial de Google
+    b.hidden = !currentUser && gisReady;
+  }
+  const slot = document.getElementById('gsi-splash');
+  if (slot) slot.hidden = !!currentUser || !gisReady;
   updateQuotaNote();
 }
 
@@ -1693,7 +1703,7 @@ function updateQuotaNote() {
       quotaLeft === 0 ? 'Usaste tus 10 consultas de hoy. Mañana tenés más.' :
       quotaLeft === 1 ? 'Te queda 1 consulta hoy.' : `Te quedan ${quotaLeft} consultas hoy.`;
   } else if (storeGet('mymood_gratis') === '1') {
-    el.innerHTML = `Esta fue tu consulta gratis. <button onclick="loginGoogle()">Entrá con Google</button> y tenés ${DAILY_LIMIT} por día.`;
+    el.innerHTML = `Esta fue tu consulta gratis. <button onclick="openLogin()">Entrá con Google</button> y tenés ${DAILY_LIMIT} por día.`;
   } else {
     el.textContent = '';
   }
@@ -1712,6 +1722,7 @@ function gate(accion, epoca) {
 }
 
 const AUTH_TEXTS = {
+  login:   { moodi: 'feliz',     title: 'Entrá con Google',     text: `Tenés ${DAILY_LIMIT} consultas por día, gratis, y tu historial queda guardado.` },
   free:    { moodi: 'feliz',     title: '¿Seguimos?',          text: `Ya usaste tu consulta gratis. Entrá con Google y tenés ${DAILY_LIMIT} consultas por día, gratis. Tus respuestas quedan guardadas.` },
   limit:   { moodi: 'agotado',   title: 'Por hoy llegamos',     text: `Usaste tus ${DAILY_LIMIT} consultas de hoy. Mañana tenés ${DAILY_LIMIT} más.` },
   expired: { moodi: 'pensativo', title: 'Tu sesión venció',     text: 'Volvé a entrar con Google para seguir. Tus respuestas quedan guardadas.' },
@@ -1724,7 +1735,9 @@ function showAuthWall(kind, detail) {
   document.getElementById('auth-title').textContent = t.title;
   document.getElementById('auth-text').textContent = detail ? `${t.text} ${detail}`.trim() : t.text;
   document.getElementById('auth-error').textContent = '';
-  document.getElementById('btn-google').style.display = kind === 'limit' ? 'none' : '';
+  const showLogin = kind !== 'limit';
+  document.getElementById('btn-google').style.display = showLogin && !gisReady ? '' : 'none';
+  document.getElementById('gsi-wall').hidden = !(showLogin && gisReady);
   document.getElementById('btn-auth-close').textContent = kind === 'limit' ? 'Volver' : 'Ahora no';
   goTo('auth');
 }
@@ -1735,10 +1748,16 @@ function closeAuth() {
 }
 
 function accountAction() {
-  if (currentUser) logout(); else loginGoogle();
+  if (currentUser) logout(); else openLogin();
+}
+
+function openLogin() {
+  if (gisReady) { pendingAction = null; showAuthWall('login'); }
+  else loginGoogle();
 }
 
 async function logout() {
+  try { if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect(); } catch (e) {}
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
   setSession(null);
 }
@@ -1781,6 +1800,92 @@ function resumePending(p) {
   }
 }
 
+// ── Login con la ventana de Google dentro de la app ──────────────────
+// Así Google muestra "my-mood-chi.vercel.app" en vez de la dirección de Supabase.
+// Si no carga (o en las versiones de prueba, que Google no tiene autorizadas),
+// se usa el login de siempre (redirección vía Supabase).
+const GOOGLE_CLIENT_ID = ''; // ID de cliente web de Google Cloud (es público, no es secreto)
+const GIS_HOSTS = ['my-mood-chi.vercel.app'];
+let gisReady = false;
+let gisNonce = null;
+
+function gisEnabled() {
+  return !!GOOGLE_CLIENT_ID && !!sb && !!(window.crypto && crypto.subtle) &&
+    (GIS_HOSTS.includes(location.hostname) || window.MYMOOD_FORCE_GIS === true);
+}
+
+function loadScript(src, timeoutMs = 8000) {
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    const t = setTimeout(() => reject(new Error('timeout')), timeoutMs);
+    sc.src = src; sc.async = true;
+    sc.onload = () => { clearTimeout(t); resolve(); };
+    sc.onerror = () => { clearTimeout(t); reject(new Error('load')); };
+    document.head.appendChild(sc);
+  });
+}
+
+// Nonce: a Google se le pasa el hash (SHA-256 hex) y a Supabase el original
+async function makeNonce() {
+  const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  const hashed = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return { raw, hashed };
+}
+
+async function setupGis() {
+  const n = await makeNonce();
+  gisNonce = n.raw;
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: onGoogleCredential,
+    nonce: n.hashed,
+    ux_mode: 'popup',
+    auto_select: false,
+    itp_support: true,
+    use_fedcm_for_button: true,
+  });
+  ['gsi-splash', 'gsi-wall'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    google.accounts.id.renderButton(el, {
+      type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill',
+      text: 'continue_with', logo_alignment: 'center', width: 320, locale: 'es-419',
+    });
+  });
+}
+
+async function initGis() {
+  if (!gisEnabled()) return;
+  try {
+    await loadScript('https://accounts.google.com/gsi/client');
+    await setupGis();
+    gisReady = true;
+  } catch (e) {
+    gisReady = false; // queda el login por redirección
+  }
+  updateAccountUI();
+}
+
+async function onGoogleCredential(resp) {
+  const nonce = gisNonce;
+  try {
+    const { data, error } = await sb.auth.signInWithIdToken({ provider: 'google', token: resp.credential, nonce });
+    if (error) throw error;
+    setSession(data.session);
+    refreshQuota();
+    const pend = pendingAction;
+    pendingAction = null;
+    if (pend) resumePending(pend);
+    else if (document.getElementById('screen-auth').classList.contains('active')) goTo(lastMainScreen || 'splash');
+  } catch (e) {
+    showAuthWall('error', 'Probá de nuevo en un rato.');
+  } finally {
+    // Cada login necesita un nonce nuevo
+    setupGis().catch(() => { gisReady = false; updateAccountUI(); });
+  }
+}
+
 async function initAuth() {
   updateAccountUI();
   if (!sb) return;
@@ -1814,6 +1919,7 @@ async function initAuth() {
 // Init
 renderQuestion();
 initAuth();
+initGis();
 </script>
 </body>
 </html>
