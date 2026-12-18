@@ -23,6 +23,7 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 ├── index.html      App completa (HTML + CSS + JS en un solo archivo)
 ├── api/claude.js   Proxy serverless (Node) hacia la API de Anthropic
 ├── api/tmdb.js     Proxy serverless (Node) hacia TMDb (agrega TMDB_API_KEY)
+├── privacidad.html Política de privacidad (ruta /privacidad), responsable Nicolas Adduci, contacto mymood.ayuda@gmail.com
 ├── icons/          Ícono de la app (icon.svg + PNG 32/180/512), con los ojos del logo
 ├── vercel.json     Config de Vercel (builds + routes explícitos; icons/ tiene su propia ruta)
 └── README.md
@@ -59,7 +60,7 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - Pantalla `screen-auth`: pedido de login / límite alcanzado / sesión vencida, con Moodi.
 - Métricas: tablero "Métricas MyMood" en Supabase (SQL Editor / notebooks del proyecto): resumen, usuarios y consultas por día, moods, horarios, tipo de consulta y lista de usuarios. Usuarios sueltos: Authentication → Users. La consulta gratis sin cuenta no se guarda.
 - Ventana de Google dentro de la app (Google Identity Services + `signInWithIdToken` con nonce), para que Google muestre "my-mood-chi.vercel.app" y no la dirección de Supabase. Se activa solo si `GOOGLE_CLIENT_ID` (público) está cargado y en `GIS_HOSTS` (producción). En las versiones de prueba, o si no carga, se usa el login por redirección de Supabase.
-- Para que Google muestre "MyMood" con logo hace falta dominio propio + verificación de marca en Google (pendiente, junto con la política de privacidad).
+- Para que Google muestre "MyMood" con logo hace falta dominio propio + verificación de marca en Google (pendiente). La política de privacidad ya está en /privacidad (18/12/2026): cargar esa URL en Google Cloud → Branding.
 
 ## Flujo de la app
 
@@ -126,6 +127,8 @@ Ordenados por prioridad:
 - [x] Blindar el proxy
 - [x] Agregar atribución a TMDb
 - [x] Perfil con historial y gráficos (opción C)
+- [x] Política de privacidad (/privacidad, 18/12/2026). Pendiente: revisión de un abogado y evaluar registro de la base ante la AAIP antes de stores o monetización. Si cambia lo que se guarda o los proveedores, actualizar la página y su fecha.
+- [ ] Opción "Borrar mi cuenta" en la app (hoy se pide por mail)
 - [ ] Testear con 5-10 personas (amigos y familia): medir elección en primer set vs regeneración
 - [ ] Corregir los detalles de UX listados arriba
 - [ ] Convertir en PWA antes de ir a stores (validar retención primero)
