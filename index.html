@@ -3,7 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>MyMood</title>
+<title>MyMood · Mirá lo que sentís</title>
+<meta name="description" content="Respondé 5 preguntas sobre cómo estás hoy y MyMood te recomienda 3 películas y 3 series para tu mood, con dónde verlas en Argentina.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MyMood">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://my-mood-chi.vercel.app/">
+<meta property="og:title" content="MyMood · Mirá lo que sentís">
+<meta property="og:description" content="5 preguntas sobre cómo estás hoy y te recomiendo qué ver: 3 películas y 3 series para tu mood.">
+<meta property="og:image" content="https://my-mood-chi.vercel.app/icons/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MyMood: el logo con dos ojos y la frase Mirá lo que sentís">
+<meta name="twitter:card" content="summary_large_image">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <meta name="theme-color" content="#0C0C0F">
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
@@ -20,7 +34,7 @@
   --border2: #222230;
   --text: #EEEEE8;
   --text2: #888899;
-  --text3: #44445A;
+  --text3: #7A7A90;
   --accent: #FF6B35;
   --accent2: #FF3D6B;
   --mood: #C026D3;
@@ -1131,14 +1145,27 @@ let currentYearFilter = 'all';
 let recsVersion = 0; // cambia con cada set nuevo de recomendaciones
 
 let lastMainScreen = 'splash';
+// Analítica (Vercel Web Analytics, sin cookies): cada pantalla cuenta como una "página"
+// para ver en qué paso se va la gente. La primera visita al inicio la registra el script solo.
+let lastTracked = '/';
+function track(path) {
+  if (path === lastTracked) return;
+  lastTracked = path;
+  try { window.va('pageview', { route: path, path }); } catch (e) {}
+}
+const TRACK_PATHS = { splash: '/', results: '/resultados', perfil: '/perfil' };
+
 function goTo(screen) {
   if (screen !== 'loading' && screen !== 'auth') lastMainScreen = screen;
+  if (TRACK_PATHS[screen]) track(TRACK_PATHS[screen]);
+  else if (screen === 'quiz') track(`/pregunta-${currentQ + 1}`);
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('screen-' + screen).classList.add('active');
 }
 
 function renderQuestion() {
   const q = questions[currentQ];
+  if (document.getElementById('screen-quiz').classList.contains('active')) track(`/pregunta-${currentQ + 1}`);
   document.getElementById('q-num').textContent = `Pregunta ${currentQ + 1}`;
   document.getElementById('q-text').textContent = q.text;
   document.getElementById('progress-fill').style.width = `${((currentQ + 1) / 5) * 100}%`;
@@ -1374,6 +1401,7 @@ function buildYearInstructions() {
 
 // ── FETCH CON MOOD PRE-DETECTADO ───────────────────────────────────────
 async function fetchRecommendations(isRegen = false, tipo = 'inicial') {
+  primerSet = tipo === 'inicial';
   const mood = detectMood();
   const contentInstructions = buildContentInstructions(mood);
   const yearInstructions = buildYearInstructions();
@@ -1538,7 +1566,7 @@ function watchLabel(rec) {
 
 function posterHtml(rec) {
   if (rec.posterPath) {
-    return `<img src="https://image.tmdb.org/t/p/w200${rec.posterPath}" alt="" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">`;
+    return `<img src="https://image.tmdb.org/t/p/w200${rec.posterPath}" alt="${escHtml(rec.title || '')}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">`;
   }
   return rec.type === 'movie' ? '🎬' : '📺';
 }
@@ -1692,6 +1720,7 @@ async function setYearFilter(filter, el) {
 
 async function regenerate() {
   if (!gate('regenerar')) return;
+  track('/otras-recomendaciones');
   showLoading();
   try {
     await fetchRecommendations(true, 'regenerar');
@@ -1824,6 +1853,7 @@ function showAuthWall(kind, detail) {
   document.getElementById('btn-google').style.display = showLogin && !gisReady ? '' : 'none';
   document.getElementById('gsi-wall').hidden = !(showLogin && gisReady);
   document.getElementById('btn-auth-close').textContent = kind === 'limit' ? 'Volver' : 'Ahora no';
+  track(`/cuenta-${kind}`);
   goTo('auth');
 }
 
@@ -1906,6 +1936,7 @@ const NEC_FRASE = { reir: 'reírte', emocion: 'emocionarte', adrenalina: 'la adr
 const COMP_FRASE = { solo: 'solo', pareja: 'en pareja', amigos: 'con amigos', familia: 'en familia' };
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const AR_TZ = 'America/Argentina/Buenos_Aires';
+let primerSet = true;    // las recomendaciones en pantalla son las primeras de esta ronda (para la analítica)
 let consultaId = null;   // consulta guardada que corresponde a las recomendaciones en pantalla
 let perfilData = [];
 let perfilTab = 'm';
@@ -1925,6 +1956,7 @@ function guardarPosters(version, id) {
 }
 
 function registrarEleccion(idx, plataforma) {
+  track(primerSet ? '/eligio-primer-set' : '/eligio-otras');
   if (!sb || !currentUser || !consultaId) return;
   sb.rpc('registrar_eleccion', { p_id: consultaId, p_idx: idx, p_plataforma: plataforma || null }).then(() => {}, () => {});
 }
@@ -1944,7 +1976,7 @@ async function openPerfil() {
   const m = currentUser.user_metadata || {};
   const av = document.getElementById('pf-avatar');
   const pic = typeof m.avatar_url === 'string' && /^https:\/\//.test(m.avatar_url) ? m.avatar_url : null;
-  av.innerHTML = pic ? `<img src="${escHtml(pic)}" alt="" referrerpolicy="no-referrer">` : escHtml((userName() || '?')[0].toUpperCase());
+  av.innerHTML = pic ? `<img src="${escHtml(pic)}" alt="Tu foto de perfil" referrerpolicy="no-referrer">` : escHtml((userName() || '?')[0].toUpperCase());
   document.getElementById('pf-name').textContent = userName() || 'Vos';
   const since = currentUser.created_at ? new Date(currentUser.created_at) : null;
   document.getElementById('pf-since').textContent = since ? `En MyMood desde ${MESES[Number(dayKey(since).slice(5, 7)) - 1]} ${dayKey(since).slice(0, 4)}` : '';
@@ -2099,7 +2131,7 @@ function histItemHtml(r) {
     const pick = r.elegido && Number.isInteger(r.elegido.idx) ? r.elegido.idx : null;
     body = `<div class="pf-posters">${r.titulos.slice(0, 6).map((t, i) => {
       const p = Array.isArray(r.posters) ? r.posters[i] : null;
-      const img = typeof p === 'string' && /^\/[A-Za-z0-9._-]+$/.test(p) ? `<img src="https://image.tmdb.org/t/p/w154${p}" alt="" loading="lazy">` : '';
+      const img = typeof p === 'string' && /^\/[A-Za-z0-9._-]+$/.test(p) ? `<img src="https://image.tmdb.org/t/p/w154${p}" alt="${escHtml(t.t || '')}" loading="lazy">` : '';
       const bg = `background:linear-gradient(160deg,${moodColor(r.mood)}66,#14141c)`;
       return `<div class="pf-pst ${pick === i ? 'chosen' : ''}" style="${bg}" title="${escHtml(t.t)}">${img}${img ? '' : escHtml(t.t)}</div>`;
     }).join('')}</div>`;

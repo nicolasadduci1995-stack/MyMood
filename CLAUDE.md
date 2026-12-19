@@ -24,7 +24,7 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 ├── api/claude.js   Proxy serverless (Node) hacia la API de Anthropic
 ├── api/tmdb.js     Proxy serverless (Node) hacia TMDb (agrega TMDB_API_KEY)
 ├── privacidad.html Política de privacidad (ruta /privacidad), responsable Nicolas Adduci, contacto mymood.ayuda@gmail.com
-├── icons/          Ícono de la app (icon.svg + PNG 32/180/512), con los ojos del logo
+├── icons/          Ícono de la app (icon.svg + PNG 32/180/512), con los ojos del logo, y og.jpg (imagen al compartir, 1200×630)
 ├── vercel.json     Config de Vercel (builds + routes explícitos; icons/ tiene su propia ruta)
 └── README.md
 ```
@@ -61,6 +61,14 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - Métricas: tablero "Métricas MyMood" en Supabase (SQL Editor / notebooks del proyecto): resumen, usuarios y consultas por día, moods, horarios, tipo de consulta y lista de usuarios. Usuarios sueltos: Authentication → Users. La consulta gratis sin cuenta no se guarda.
 - Ventana de Google dentro de la app (Google Identity Services + `signInWithIdToken` con nonce), para que Google muestre "my-mood-chi.vercel.app" y no la dirección de Supabase. Se activa solo si `GOOGLE_CLIENT_ID` (público) está cargado y en `GIS_HOSTS` (producción). En las versiones de prueba, o si no carga, se usa el login por redirección de Supabase.
 - Para que Google muestre "MyMood" con logo hace falta dominio propio + verificación de marca en Google (pendiente). La política de privacidad ya está en /privacidad (18/12/2026): cargar esa URL en Google Cloud → Branding.
+
+### Analítica y lanzamiento (desde el 19/12/2026)
+
+- Vercel Web Analytics activado (gratis, sin cookies). Script `/_vercel/insights/script.js` en el `<head>`. Se ve en Vercel → proyecto → Analytics.
+- Cada pantalla se registra como una "página" virtual con `track(path)`: `/`, `/pregunta-1` a `/pregunta-5`, `/resultados`, `/otras-recomendaciones`, `/eligio-primer-set`, `/eligio-otras`, `/perfil`, `/cuenta-<tipo>` (login, free, limit, expired). Así se ve el abandono por pregunta y la métrica de éxito también para gente sin cuenta. (Los eventos personalizados de Vercel son de pago; por eso se usan páginas virtuales.)
+- Título y descripción para Google, y Open Graph/Twitter con `icons/og.jpg` (lo que se ve al compartir por WhatsApp).
+- Gris `--text3` subido a `#7A7A90` (contraste 4,7:1); posters con texto alternativo (nombre del título).
+- Checklist de lanzamiento revisada el 19/12/2026. Quedan para antes del lanzamiento público: términos y condiciones, sitemap + robots.txt, página 404 propia (hoy todas las rutas van a index.html).
 
 ## Flujo de la app
 
