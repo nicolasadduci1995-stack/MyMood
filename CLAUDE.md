@@ -73,11 +73,12 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 ## Flujo de la app
 
 1. Splash: wordmark MYMOOD donde las dos O son ojos que miran y parpadean, boca que cambia de expresión, fondo que cambia de color y frase rotativa "Hoy estoy…" (desde el 25/11/2026; antes era un ícono de burbuja con claqueta)
-2. 5 preguntas con barra de progreso, acompañadas por Moodi (ver abajo)
-3. Detección de mood (local, en JS)
-4. Llamada a Claude con el mood ya resuelto
-5. Resultados con tabs Todo / Películas / Series y chips de época
-6. Por cada título: búsqueda en TMDb → poster, rating y plataformas AR (en segundo plano, con skeleton)
+2. Presentación (desde el 20/12/2026, `screen-intro`): 2 pantallas con Moodi la primera vez que tocan "¿Qué vemos hoy?" (qué hace MyMood / qué esperar sin cuenta y con Google). Se marca vista en `localStorage` `mymood_intro`. Se desliza con el dedo, tiene "Saltar" y se vuelve a ver con "¿Cómo funciona?" en el inicio. Analítica: `/intro-1`, `/intro-2`, `/intro-saltear`. Compacta en pantallas bajas (iPhone SE).
+3. 5 preguntas con barra de progreso, acompañadas por Moodi (ver abajo)
+4. Detección de mood (local, en JS)
+5. Llamada a Claude con el mood ya resuelto
+6. Resultados con tabs Todo / Películas / Series y chips de época
+7. Por cada título: búsqueda en TMDb → poster, rating y plataformas AR (en segundo plano, con skeleton)
 
 ### Moodi (avatar)
 
@@ -101,7 +102,7 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - P1 × P2 × P3 definen el mood. P4 y P5 son modificadores que afinan género y tono en el prompt (`buildContentInstructions()`).
 - Mapa completo (`MOOD_MAP`, desde el 17/11/2026): cada una de las 64 combinaciones P1×P2×P3 tiene un mood propio. Catálogo de moods en `MOODS` (cada uno puede tener `contenido`, una pista de género para Claude).
 - Único caso especial: terror + solo + adrenalina → "Modo miedo en soledad".
-- "Familia" ya no pisa el mood: es un modificador que pide contenido apto para todos. "Para todos en casa" dejó de existir.
+- "Familia" ya no pisa el mood: es un modificador que pide contenido apto para todos. Sin "Familia" NO se excluye contenido infantil (decisión de Nicolas, 20/12/2026: hay adultos que ven infantiles por nostalgia). "Para todos en casa" dejó de existir.
 - Cuando la combinación se contradice (ej. agotado + desconectar + full), manda la energía.
 - 18 moods: Reírme sin pensar, Buena onda nomás, Humor con ingenio, Sacudirme el bajón, Llorar sin culpa, Sentir algo lindo, Procesar en silencio, Bajar al fondo, Contemplar y flotar, Que me explote la cabeza, Despertame de a poco, Quiero acción ya, Modo fuga total, Épico y emocionante, Modo automático, Noche tranquila en casa, Activo pero sin drama, Modo miedo en soledad.
 - Distribución sobre las 1.024 combinaciones: ninguno supera el 12% (antes "Noche tranquila" ~33% y "Para todos" ~25%). Con "Saltar", Moodi elige una opción neutra (`SKIP_DEFAULTS`: tranquilo, reír, algo, mundo real, solo) y lo avisa, así que el mood nunca sale del respaldo.
