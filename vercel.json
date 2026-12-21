@@ -14,6 +14,14 @@
       "use": "@vercel/static"
     },
     {
+      "src": "manifest.webmanifest",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "sw.js",
+      "use": "@vercel/static"
+    },
+    {
       "src": "privacidad.html",
       "use": "@vercel/static"
     },
@@ -38,6 +46,21 @@
     {
       "src": "/privacidad(\\.html)?",
       "dest": "/privacidad.html"
+    },
+    {
+      "src": "/sw.js",
+      "dest": "/sw.js",
+      "headers": {
+        "cache-control": "no-cache",
+        "service-worker-allowed": "/"
+      }
+    },
+    {
+      "src": "/manifest.webmanifest",
+      "dest": "/manifest.webmanifest",
+      "headers": {
+        "content-type": "application/manifest+json"
+      }
     },
     {
       "src": "/(.*)",

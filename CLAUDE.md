@@ -24,7 +24,9 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 ├── api/claude.js   Proxy serverless (Node) hacia la API de Anthropic
 ├── api/tmdb.js     Proxy serverless (Node) hacia TMDb (agrega TMDB_API_KEY)
 ├── privacidad.html Política de privacidad (ruta /privacidad), responsable Nicolas Adduci, contacto mymood.ayuda@gmail.com
-├── icons/          Ícono de la app (icon.svg + PNG 32/180/512), con los ojos del logo, y og.jpg (imagen al compartir, 1200×630)
+├── manifest.webmanifest  Datos de la app instalable (nombre, íconos, colores)
+├── sw.js           Service worker (app instalable, abre sin internet). Si se cambia, subir VERSION
+├── icons/          Ícono de la app (icon.svg + PNG 32/180/192/512, icon-maskable-512 para Android), og.jpg (imagen al compartir, 1200×630)
 ├── vercel.json     Config de Vercel (builds + routes explícitos; icons/ tiene su propia ruta)
 └── README.md
 ```
@@ -69,6 +71,18 @@ App que recomienda películas y series según el estado de ánimo del día. El u
 - Título y descripción para Google, y Open Graph/Twitter con `icons/og.jpg` (lo que se ve al compartir por WhatsApp).
 - Gris `--text3` subido a `#7A7A90` (contraste 4,7:1); posters con texto alternativo (nombre del título).
 - Checklist de lanzamiento revisada el 19/12/2026. Quedan para antes del lanzamiento público: términos y condiciones, sitemap + robots.txt, página 404 propia (hoy todas las rutas van a index.html).
+
+### App instalable / PWA (desde el 21/12/2026)
+
+- `manifest.webmanifest` + `sw.js` (con su ruta y headers en `vercel.json`). Chrome la reconoce como instalable.
+- Service worker: la app se pide siempre primero a internet (los cambios se ven enseguida) y usa la copia guardada solo sin conexión. Guarda íconos y librerías de CDN. Nunca guarda `/api/*` ni la analítica.
+- Botón "📲 Instalá MyMood en tu celular" en el inicio, oculto si ya está instalada:
+  - Android/Chrome: abre el instalador nativo (`beforeinstallprompt`); solo aparece cuando Chrome lo ofrece.
+  - iPhone: hoja con los 3 pasos (Compartir → Agregar a inicio → Agregar).
+  - Instagram/Facebook/TikTok: explica que hay que abrirla en el navegador primero.
+- En el iPhone, la app instalada no comparte datos con Safari: hay que volver a entrar con Google, y la consulta gratis es aparte. Ahí se usa el login por redirección (no la ventanita de Google, que en apps instaladas de iPhone no es confiable).
+- Analítica: `/instalar`, `/instalada`, `/abierta-como-app` (cada vez que se abre desde el ícono: sirve para medir retorno).
+- Pendiente de probar en celulares reales: instalación en Android y iPhone, y login con Google dentro de la app instalada.
 
 ## Flujo de la app
 
@@ -140,7 +154,7 @@ Ordenados por prioridad:
 - [ ] Opción "Borrar mi cuenta" en la app (hoy se pide por mail)
 - [ ] Testear con 5-10 personas (amigos y familia): medir elección en primer set vs regeneración
 - [ ] Corregir los detalles de UX listados arriba
-- [ ] Convertir en PWA antes de ir a stores (validar retención primero)
+- [x] Convertir en PWA (21/12/2026). Falta probarla en celulares reales
 - [ ] App móvil (React Native + Expo), reutilizando mood engine, prompt e integración TMDb
 - [ ] Idea futura: sección de bares/restaurantes según antojo (mismo motor, Google Places API). Falta decidir si es sección de MyMood o app separada.
 

@@ -22,6 +22,11 @@
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MyMood">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -896,6 +901,23 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
   .in-card { padding: 12px 14px; }
   #screen-intro .btn { margin-top: 10px; }
 }
+/* ── Instalar como app ── */
+.install-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px auto 0; background: #FF6B3514; border: 1px solid #FF6B3555; color: #FFB08A; font: 500 13.5px 'DM Sans', sans-serif; border-radius: 30px; padding: 9px 16px; cursor: pointer; }
+.install-btn[hidden] { display: none; }
+.install-sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.6); }
+.install-sheet[hidden] { display: none; }
+.is-card { width: 100%; max-width: 390px; background: #15151E; border: 1px solid var(--border2); border-bottom: none; border-radius: 26px 26px 0 0; padding: 22px 22px calc(26px + env(safe-area-inset-bottom)); animation: sheetUp .28s ease; }
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.is-head { display: flex; align-items: center; gap: 12px; }
+.is-head img { width: 52px; height: 52px; border-radius: 13px; }
+.is-head b { font-family: 'Syne', sans-serif; font-size: 18px; color: var(--text); display: block; }
+.is-head span { font-size: 13px; color: var(--text2); }
+.is-steps { list-style: none; margin: 18px 0 16px; display: flex; flex-direction: column; gap: 10px; counter-reset: st; }
+.is-steps li { counter-increment: st; display: flex; align-items: center; gap: 12px; font-size: 14.5px; color: var(--text); background: var(--bg3); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; }
+.is-steps li::before { content: counter(st); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+.is-steps svg { width: 20px; height: 20px; vertical-align: -4px; margin: 0 2px; }
+.is-note { font-size: 12.5px; color: var(--text2); line-height: 1.5; margin-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .is-card { animation: none; } }
 .tmdb-credit{font-size:10px;line-height:1.5;color:var(--text3);text-align:center;padding:16px 8px 8px;}
 </style>
 </head>
@@ -931,6 +953,7 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
       <button class="btn btn-primary" onclick="startQuiz()">¿Qué vemos hoy? →</button>
       <button class="btn btn-ghost" id="btn-account" onclick="accountAction()">Entrar con Google</button>
       <div class="gsi-slot" id="gsi-splash" hidden></div>
+      <button class="install-btn" id="btn-install" hidden onclick="installApp()">📲 Instalá MyMood en tu celular</button>
       <div class="splash-links"><button class="legal-link" onclick="openIntro()">¿Cómo funciona?</button><a class="legal-link" href="/privacidad">Política de privacidad</a></div>
     </div>
   </div>
@@ -963,6 +986,16 @@ a.platform-badge:hover { border-color: var(--accent); color: var(--text); }
       </div>
     </div>
     <button class="btn btn-primary" id="in-next" onclick="introNext()">Siguiente →</button>
+  </div>
+
+  <!-- ── INSTRUCCIONES PARA INSTALAR (iPhone y navegadores sin botón automático) ── -->
+  <div class="install-sheet" id="install-sheet" hidden onclick="if (event.target === this) closeInstall()">
+    <div class="is-card" role="dialog" aria-modal="true" aria-labelledby="is-title">
+      <div class="is-head"><img src="/icons/icon-192.png" alt=""><div><b id="is-title">Instalá MyMood</b><span>Queda con su ícono, como cualquier app</span></div></div>
+      <ol class="is-steps" id="is-steps"></ol>
+      <p class="is-note" id="is-note"></p>
+      <button class="btn btn-primary" onclick="closeInstall()">Entendido</button>
+    </div>
   </div>
 
   <!-- ── QUIZ ── -->
@@ -2292,7 +2325,8 @@ let gisNonce = null;
 
 function gisEnabled() {
   return !!GOOGLE_CLIENT_ID && !!sb && !!(window.crypto && crypto.subtle) &&
-    (GIS_HOSTS.includes(location.hostname) || window.MYMOOD_FORCE_GIS === true);
+    (GIS_HOSTS.includes(location.hostname) || window.MYMOOD_FORCE_GIS === true) &&
+    !(isStandalone() && isIOS());
 }
 
 function loadScript(src, timeoutMs = 8000) {
@@ -2396,6 +2430,51 @@ async function initAuth() {
     try { resumePending(JSON.parse(pendRaw)); } catch (e) {}
   }
 }
+
+// ── App instalable (PWA) ──
+const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#4DA3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+let installPrompt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInAppBrowser = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);
+
+function refreshInstallBtn() {
+  const show = !isStandalone() && (!!installPrompt || isIOS() || isInAppBrowser());
+  document.getElementById('btn-install').hidden = !show;
+}
+async function installApp() {
+  track('/instalar');
+  if (installPrompt) {
+    const p = installPrompt;
+    installPrompt = null;
+    p.prompt();
+    try { const r = await p.userChoice; if (r && r.outcome === 'accepted') track('/instalada'); } catch (e) {}
+    refreshInstallBtn();
+    return;
+  }
+  const steps = document.getElementById('is-steps');
+  const note = document.getElementById('is-note');
+  if (isInAppBrowser()) {
+    steps.innerHTML = '<li><span>Tocá los tres puntitos (⋯ o ⋮) de arriba</span></li><li><span>Elegí <b>"Abrir en el navegador"</b></span></li><li><span>Ahí volvé a tocar <b>"Instalá MyMood"</b></span></li>';
+    note.textContent = 'Desde Instagram, Facebook o TikTok no se puede instalar: primero hay que abrirla en Safari o Chrome.';
+  } else if (isIOS()) {
+    steps.innerHTML = `<li><span>Tocá ${SHARE_ICON} <b>Compartir</b> abajo (o arriba) de la pantalla</span></li><li><span>Bajá y elegí <b>"Agregar a inicio"</b></span></li><li><span>Tocá <b>"Agregar"</b> arriba a la derecha</span></li>`;
+    note.textContent = 'Ojo: la app instalada es independiente de Safari, así que adentro vas a tener que entrar con Google una vez.';
+  } else {
+    steps.innerHTML = '<li><span>Abrí el menú del navegador (⋮)</span></li><li><span>Elegí <b>"Instalar app"</b> o "Agregar a pantalla principal"</span></li><li><span>Confirmá</span></li>';
+    note.textContent = '';
+  }
+  document.getElementById('install-sheet').hidden = false;
+}
+function closeInstall() { document.getElementById('install-sheet').hidden = true; }
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; refreshInstallBtn(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; track('/instalada'); refreshInstallBtn(); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+refreshInstallBtn();
+if (isStandalone()) track('/abierta-como-app');
 
 // Init
 renderQuestion();
